@@ -19,6 +19,6 @@ private extension FormSession {
         guard let answer, !answer.isEmpty else {
             return question.required == true ? [.required] : []
         }
-        return []
+        return AnswerValidator.validate(answer, for: question)
     }
 }
