@@ -1,12 +1,12 @@
 import Foundation
 
-public enum QuestionnaireStatus: String, Codable {
+public enum QuestionnaireStatus: String, Decodable {
     case draft
     case active
     case retired
 }
 
-public struct Questionnaire: Codable, Equatable, Identifiable {
+public struct Questionnaire: Decodable, Equatable, Identifiable {
     public let id: String
     public let version: Int
     public let status: QuestionnaireStatus

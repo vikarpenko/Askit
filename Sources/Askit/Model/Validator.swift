@@ -1,18 +1,46 @@
 import Foundation
 
-public struct Validator: Codable, Equatable {
-    public enum Kind: String, Codable {
-        case range
-        case length
-        case format
-        case selection
+public enum Validator: Equatable {
+    case range(min: Double?, max: Double?)
+    case length(max: Int)
+    case format(TextFormat)
+    case selection(min: Int?, max: Int?)
+}
+
+extension Validator: Decodable {
+    private enum Kind: String, Decodable {
+        case range, length, format, selection
     }
 
-    public let type: Kind
-    public let min: Double?
-    public let max: Double?
-    public let maxLength: Int?
-    public let format: String?
-    public let minSelected: Int?
-    public let maxSelected: Int?
+    public enum TextFormat: String, Decodable {
+        case email, phone
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case type, min, max, format
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+
+        switch try container.decode(Kind.self, forKey: .type) {
+        case .range:
+            self = try .range(
+                min: container.decodeIfPresent(Double.self, forKey: .min),
+                max: container.decodeIfPresent(Double.self, forKey: .max)
+            )
+
+        case .length:
+            self = try .length(max: container.decode(Int.self, forKey: .max))
+
+        case .format:
+            self = try .format(container.decode(TextFormat.self, forKey: .format))
+
+        case .selection:
+            self = try .selection(
+                min: container.decodeIfPresent(Int.self, forKey: .min),
+                max: container.decodeIfPresent(Int.self, forKey: .max)
+            )
+        }
+    }
 }

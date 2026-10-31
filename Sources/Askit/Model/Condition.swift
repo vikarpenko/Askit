@@ -1,19 +1,11 @@
 import Foundation
 
-public enum AnswerValue: Codable, Equatable {
-    case string(String)
-    case int(Int)
-    case double(Double)
-    case bool(Bool)
-    case list([String])
-}
-
-public struct Condition: Codable, Equatable {
+public struct Condition: Decodable, Equatable {
     public let question: String
     public let operation: Operator
     public let value: AnswerValue?
 
-    public enum Operator: String, Codable {
+    public enum Operator: String, Decodable {
         case equals
         case notEquals
         case lessThan

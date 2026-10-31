@@ -1,6 +1,6 @@
 import Foundation
 
-public enum QuestionType: String, Codable {
+public enum QuestionType: String, Decodable {
     case text
     case integer
     case decimal
@@ -11,7 +11,7 @@ public enum QuestionType: String, Codable {
     case boolean
 }
 
-public struct Question: Codable, Equatable, Identifiable {
+public struct Question: Decodable, Equatable, Identifiable {
     public let id: String
     public let type: QuestionType
     public let text: String
