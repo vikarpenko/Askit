@@ -17,7 +17,7 @@ public extension FormSession {
     }
 }
 
-private extension FormSession {
+extension FormSession {
     func visibility() -> (questions: [Question], answers: [String: AnswerValue]) {
         var questions: [Question] = []
         var shownAnswers: [String: AnswerValue] = [:]

@@ -2,10 +2,18 @@ import Foundation
 
 public enum AnswerValue: Equatable {
     case string(String)
-    case int(Int)
-    case double(Double)
+    case number(Double)
     case bool(Bool)
     case list([String])
+
+    public var isEmpty: Bool {
+        switch self {
+        case .string(let value): value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        case .list(let value): value.isEmpty
+        case .number, .bool: false
+        }
+    }
+
 }
 
 extension AnswerValue: Codable {
@@ -16,11 +24,8 @@ extension AnswerValue: Codable {
         if let value = try? container.decode(Bool.self) {
             self = .bool(value)
 
-        } else if let value = try? container.decode(Int.self) {
-            self = .int(value)
-
         } else if let value = try? container.decode(Double.self) {
-            self = .double(value)
+            self = .number(value)
 
         } else if let value = try? container.decode(String.self) {
             self = .string(value)
@@ -41,8 +46,7 @@ extension AnswerValue: Codable {
 
         switch self {
         case .string(let value): try container.encode(value)
-        case .int(let value): try container.encode(value)
-        case .double(let value): try container.encode(value)
+        case .number(let value): try container.encode(value)
         case .bool(let value): try container.encode(value)
         case .list(let value): try container.encode(value)
         }

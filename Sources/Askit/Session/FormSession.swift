@@ -16,7 +16,7 @@ public struct FormSession {
     }
 
     public mutating func setAnswer(_ value: AnswerValue, for questionId: String) -> Bool {
-        guard question(with: questionId) != nil else {
+        guard let question = question(with: questionId), value.fits(question.type) else {
             return false
         }
 
@@ -28,4 +28,15 @@ public struct FormSession {
         answers[questionId] = nil
     }
 
+}
+
+private extension AnswerValue {
+    func fits(_ type: QuestionType) -> Bool {
+        switch (self, type) {
+        case (.string, .text), (.string, .date), (.string, .singleChoice),
+             (.number, .integer), (.number, .decimal), (.number, .rating),
+             (.bool, .boolean), (.list, .multipleChoice): true
+        default: false
+        }
+    }
 }
