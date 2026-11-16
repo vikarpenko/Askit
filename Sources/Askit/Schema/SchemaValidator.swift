@@ -1,43 +1,62 @@
 import Foundation
 
-// TODO: still to add
 public enum SchemaValidator {
+
     public static func validate(_ questionnaire: Questionnaire) -> [SchemaIssue] {
+        checkStructure(questionnaire)
+        + checkUniqueIds(questionnaire)
+        + checkChoiceLists(questionnaire)
+    }
+
+    private static func checkStructure(_ questionnaire: Questionnaire) -> [SchemaIssue] {
         var issues: [SchemaIssue] = []
 
         if questionnaire.version <= 0 {
-            issues.append(SchemaIssue("Version must be greater than 0, got \(questionnaire.version)."))
+            issues.append(.invalidVersion(questionnaire.version))
         }
 
         if questionnaire.sections.isEmpty {
-            issues.append(SchemaIssue("Questionnaire must have at least one section."))
+            issues.append(.noSections)
         }
 
         for section in questionnaire.sections where section.questions.isEmpty {
-            issues.append(SchemaIssue("Section '\(section.id)' must have at least one question."))
+            issues.append(.emptySection(sectionId: section.id))
         }
 
-        for list in questionnaire.choiceLists ?? [] where list.choices.isEmpty {
-            issues.append(SchemaIssue("Choice list '\(list.id)' must have at least one choice."))
+        return issues
+    }
+
+    private static func checkUniqueIds(_ questionnaire: Questionnaire) -> [SchemaIssue] {
+        var issues: [SchemaIssue] = []
+
+        let sectionIds = questionnaire.sections.map(\.id)
+        let questionIds = questionnaire.sections.flatMap(\.questions).map(\.id)
+
+        for id in duplicates(in: sectionIds) {
+            issues.append(.duplicateSectionId(id))
         }
 
-        for id in duplicates(in: questionnaire.sections.map(\.id)) {
-            issues.append(SchemaIssue("Duplicate section id '\(id)'."))
-        }
-
-        let questionIds = questionnaire.sections.flatMap { $0.questions }.map(\.id)
         for id in duplicates(in: questionIds) {
-            issues.append(SchemaIssue("Duplicate question id '\(id)'."))
+            issues.append(.duplicateQuestionId(id))
         }
 
-        let lists = questionnaire.choiceLists ?? []
+        return issues
+    }
 
-        for list in lists {
-            for id in duplicates(in: list.choices.map(\.id)) {
-                issues.append(SchemaIssue("Duplicate choice id '\(id)' in list '\(list.id)'."))
+    private static func checkChoiceLists(_ questionnaire: Questionnaire) -> [SchemaIssue] {
+        var issues: [SchemaIssue] = []
+
+        for list in questionnaire.choiceLists {
+            if list.choices.isEmpty {
+                issues.append(.emptyChoiceList(listId: list.id))
             }
-            for choice in list.choices where choice.id == "other" {
-                issues.append(SchemaIssue("Choice id 'other' is reserved (list '\(list.id)')."))
+
+            for id in duplicates(in: list.choices.map(\.id)) {
+                issues.append(.duplicateChoiceId(id, listId: list.id))
+            }
+
+            if list.choices.contains(where: { $0.id == "other" }) {
+                issues.append(.reservedChoiceId(listId: list.id))
             }
         }
 
