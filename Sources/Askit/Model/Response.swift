@@ -1,7 +1,7 @@
 import Foundation
 
 public struct Response: Codable, Equatable, Sendable {
-    public let responseId: String
+    public let id: String
     public let formId: String
     public let formVersion: Int
     public let language: String?
