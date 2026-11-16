@@ -1,24 +1,17 @@
 import Foundation
 
-public enum Validator: Equatable {
+public enum ValidationRule: Equatable, Sendable {
     case range(min: Double?, max: Double?)
     case length(max: Int)
     case format(TextFormat)
     case selection(min: Int?, max: Int?)
-}
 
-extension Validator: Decodable {
-    private enum Kind: String, Decodable {
-        case range, length, format, selection
-    }
-
-    public enum TextFormat: String, Decodable {
+    public enum TextFormat: String, Decodable, Sendable {
         case email, phone
     }
+}
 
-    private enum CodingKeys: String, CodingKey {
-        case type, min, max, format
-    }
+extension ValidationRule: Decodable {
 
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -42,5 +35,13 @@ extension Validator: Decodable {
                 max: container.decodeIfPresent(Int.self, forKey: .max)
             )
         }
+    }
+
+    private enum Kind: String, Decodable {
+        case range, length, format, selection
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case type, min, max, format
     }
 }

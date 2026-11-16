@@ -1,6 +1,6 @@
 import Foundation
 
-public enum AnswerValue: Equatable {
+public enum AnswerValue: Equatable, Sendable {
     case string(String)
     case number(Double)
     case bool(Bool)
@@ -13,7 +13,6 @@ public enum AnswerValue: Equatable {
         case .number, .bool: false
         }
     }
-
 }
 
 extension AnswerValue: Codable {

@@ -1,6 +1,11 @@
 import Foundation
 
-public struct Choice: Decodable, Equatable, Identifiable {
+public struct ChoiceList: Decodable, Equatable, Identifiable, Sendable {
+    public let id: String
+    public let choices: [Choice]
+}
+
+public struct Choice: Decodable, Equatable, Identifiable, Sendable {
     public let id: String
     public let text: String
     public let isExclusive: Bool
@@ -16,9 +21,4 @@ public struct Choice: Decodable, Equatable, Identifiable {
         case id, text
         case isExclusive = "exclusive"
     }
-}
-
-public struct ChoiceList: Decodable, Equatable, Identifiable {
-    public let id: String
-    public let choices: [Choice]
 }
