@@ -1,6 +1,6 @@
 import Foundation
 
-public enum AnswerValue: Equatable, Sendable {
+public enum AnswerValue: Hashable, Sendable {
     case string(String)
     case number(Double)
     case bool(Bool)
@@ -22,21 +22,12 @@ extension AnswerValue: Codable {
 
         if let value = try? container.decode(Bool.self) {
             self = .bool(value)
-
         } else if let value = try? container.decode(Double.self) {
             self = .number(value)
-
         } else if let value = try? container.decode(String.self) {
             self = .string(value)
-
-        } else if let value = try? container.decode([String].self) {
-            self = .list(value)
-
         } else {
-            throw DecodingError.dataCorruptedError(
-                in: container,
-                debugDescription: "Unsupported value"
-            )
+            self = .list(try container.decode([String].self))
         }
     }
 
