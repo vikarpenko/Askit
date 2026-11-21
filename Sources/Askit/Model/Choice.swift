@@ -6,7 +6,7 @@ public struct Choice: Hashable, Identifiable, Sendable {
     public let isExclusive: Bool
 }
 
-extension Choice: Decodable {
+extension Choice: Codable {
 
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
