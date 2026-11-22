@@ -10,6 +10,10 @@ public struct AnswerIssue: Hashable, Sendable {
         case invalidFormat
         case wrongSelectionCount
         case missingOtherText
+        case notInteger
+        case invalidDate
+        case invalidCombination
+        case unknownChoice
     }
 
     public let questionId: String

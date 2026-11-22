@@ -133,7 +133,7 @@ public struct FormSession: Equatable, Sendable {
             return question.isRequired ? [.required] : []
         }
 
-        var issues = AnswerValidator.validate(answer, for: question)
+        var issues = AnswerValidator.validate(answer, for: question, choices: questionnaire.choices(for: question))
         if hasSelectedOther(for: question.id), otherTexts[question.id] == nil {
             issues.append(.missingOtherText)
         }
