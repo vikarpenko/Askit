@@ -23,29 +23,29 @@ extension ValidationRule: Codable {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         let type = try container.decode(String.self, forKey: .type)
 
-        switch type {
-        case "range":
+        switch RuleType(rawValue: type) {
+        case .range:
             self = try .range(
                 min: container.decodeIfPresent(Double.self, forKey: .min),
                 max: container.decodeIfPresent(Double.self, forKey: .max)
             )
 
-        case "length":
+        case .length:
             self = try .length(
                 min: container.decodeIfPresent(Int.self, forKey: .min),
                 max: container.decodeIfPresent(Int.self, forKey: .max)
             )
 
-        case "format":
+        case .format:
             self = try .format(container.decode(TextFormat.self, forKey: .format))
 
-        case "selection":
+        case .selection:
             self = try .selection(
                 min: container.decodeIfPresent(Int.self, forKey: .min),
                 max: container.decodeIfPresent(Int.self, forKey: .max)
             )
 
-        default:
+        case nil:
             self = .unknown(type: type)
         }
     }
@@ -55,21 +55,21 @@ extension ValidationRule: Codable {
 
         switch self {
         case let .range(min, max):
-            try container.encode("range", forKey: .type)
+            try container.encode(RuleType.range.rawValue, forKey: .type)
             try container.encodeIfPresent(min, forKey: .min)
             try container.encodeIfPresent(max, forKey: .max)
 
         case let .length(min, max):
-            try container.encode("length", forKey: .type)
+            try container.encode(RuleType.length.rawValue, forKey: .type)
             try container.encodeIfPresent(min, forKey: .min)
             try container.encodeIfPresent(max, forKey: .max)
 
         case .format(let format):
-            try container.encode("format", forKey: .type)
+            try container.encode(RuleType.format.rawValue, forKey: .type)
             try container.encode(format, forKey: .format)
 
         case let .selection(min, max):
-            try container.encode("selection", forKey: .type)
+            try container.encode(RuleType.selection.rawValue, forKey: .type)
             try container.encodeIfPresent(min, forKey: .min)
             try container.encodeIfPresent(max, forKey: .max)
 
@@ -80,5 +80,9 @@ extension ValidationRule: Codable {
 
     private enum CodingKeys: String, CodingKey {
         case type, min, max, format
+    }
+
+    private enum RuleType: String {
+        case range, length, format, selection
     }
 }
