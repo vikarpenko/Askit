@@ -17,7 +17,7 @@ public extension FormSession {
 private extension FormSession {
     func check(_ question: Question, answer: AnswerValue?) -> [AnswerIssue.Kind] {
         guard let answer, !answer.isEmpty else {
-            return question.required == true ? [.required] : []
+            return question.isRequired ? [.required] : []
         }
         return AnswerValidator.validate(answer, for: question)
     }
