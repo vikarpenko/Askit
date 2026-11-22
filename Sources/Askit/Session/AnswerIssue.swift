@@ -9,6 +9,7 @@ public struct AnswerIssue: Hashable, Sendable {
         case tooLong
         case invalidFormat
         case wrongSelectionCount
+        case missingOtherText
     }
 
     public let questionId: String

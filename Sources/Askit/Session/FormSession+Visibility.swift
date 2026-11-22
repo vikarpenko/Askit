@@ -1,6 +1,7 @@
 import Foundation
 
 public extension FormSession {
+
     var visibleQuestions: [Question] {
         visibility().questions
     }
@@ -15,6 +16,11 @@ public extension FormSession {
             section.questions.contains { ids.contains($0.id) }
         }
     }
+
+    func visibleQuestions(in section: Section) -> [Question] {
+        let ids = Set(visibleQuestions.map(\.id))
+        return section.questions.filter { ids.contains($0.id) }
+    }
 }
 
 extension FormSession {
@@ -22,8 +28,9 @@ extension FormSession {
         var questions: [Question] = []
         var shownAnswers: [String: AnswerValue] = [:]
 
-        for section in questionnaire.sections where isShown(section.showIf, given: shownAnswers) {
-            for question in section.questions where isShown(question.showIf, given: shownAnswers) {
+        for section in questionnaire.sections where isShown(section.showIf, with: shownAnswers) {
+            for question in section.questions where isShown(question.showIf, with: shownAnswers) {
+                if case .unknown = question.type { continue }
                 questions.append(question)
                 shownAnswers[question.id] = answers[question.id]
             }
@@ -32,7 +39,7 @@ extension FormSession {
         return (questions, shownAnswers)
     }
 
-    func isShown(_ condition: Condition?, given answers: [String: AnswerValue]) -> Bool {
+    func isShown(_ condition: Condition?, with answers: [String: AnswerValue]) -> Bool {
         guard let condition else {
             return true
         }

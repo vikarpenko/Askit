@@ -1,11 +1,14 @@
 import Foundation
 
-public struct FormSession {
+public struct FormSession: Equatable, Sendable {
+
+    public static let otherChoiceId = "other"
 
     public let questionnaire: Questionnaire
     public let language: String
     public let startedAt: Date
     public private(set) var answers: [String: AnswerValue] = [:]
+    public private(set) var otherTexts: [String: String] = [:]
 
     public init(questionnaire: Questionnaire, language: String? = nil, startedAt: Date = Date()) {
         self.questionnaire = questionnaire
@@ -28,6 +31,24 @@ public struct FormSession {
 
     public mutating func clearAnswer(for questionId: String) {
         answers[questionId] = nil
+        otherTexts[questionId] = nil
+    }
+
+    public mutating func setOtherText(_ text: String, for questionId: String) -> Bool {
+        guard question(with: questionId)?.type.choiceOptions?.allowOther == true else {
+            return false
+        }
+
+        otherTexts[questionId] = text.isEmpty ? nil : text
+        return true
+    }
+
+    public func hasSelectedOther(for questionId: String) -> Bool {
+        switch answers[questionId] {
+        case .string(let id): id == Self.otherChoiceId
+        case .list(let ids): ids.contains(Self.otherChoiceId)
+        default: false
+        }
     }
 
 }
