@@ -1,20 +1,20 @@
 import Foundation
 
 public actor AskitService {
-    
+
     private let server: any AskitServerProtocol
     private let cache: QuestionnaireCache
     private let drafts: JSONStore
     private let queue: ResponseQueue
     private var isSending = false
-    
+
     public init(server: any AskitServerProtocol, directory: URL) {
         self.server = server
         cache = QuestionnaireCache(store: JSONStore(directory: directory.appending(path: "questionnaires")))
         drafts = JSONStore(directory: directory.appending(path: "drafts"))
         queue = ResponseQueue(directory: directory.appending(path: "responses"))
     }
-    
+
     public func questionnaire(id: String) async throws -> Questionnaire {
         do {
             let questionnaire = try await server.questionnaire(id: id)
