@@ -3,11 +3,13 @@ import Foundation
 public struct FormSession {
 
     public let questionnaire: Questionnaire
+    public let language: String
     public let startedAt: Date
     public private(set) var answers: [String: AnswerValue] = [:]
 
-    public init(questionnaire: Questionnaire, startedAt: Date = Date()) {
+    public init(questionnaire: Questionnaire, language: String? = nil, startedAt: Date = Date()) {
         self.questionnaire = questionnaire
+        self.language = language ?? questionnaire.defaultLanguage
         self.startedAt = startedAt
     }
 

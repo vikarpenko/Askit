@@ -12,6 +12,21 @@ public extension FormSession {
     var canSubmit: Bool {
         issues.isEmpty
     }
+    
+    func makeResponse(id: UUID = UUID(), submittedAt: Date = Date()) -> Response {
+        return Response(
+            id: id,
+            questionnaireId: questionnaire.id,
+            questionnaireVersion: questionnaire.version,
+            language: language,
+            startedAt: startedAt,
+            submittedAt: submittedAt,
+            answers: visibleQuestions.compactMap { question in
+                guard let value = answers[question.id] else { return nil }
+                return Answer(questionId: question.id, value: value, otherText: nil)
+            }
+        )
+    }
 }
 
 private extension FormSession {
