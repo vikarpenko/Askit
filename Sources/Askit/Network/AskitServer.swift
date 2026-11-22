@@ -5,12 +5,12 @@ public enum NetworkError: Error, Hashable, Sendable {
     case httpStatus(Int)
 }
 
-public protocol RemoteServer: Sendable {
+public protocol AskitServerProtocol: Sendable {
     func questionnaire(id: String) async throws -> Questionnaire
     func send(_ response: Response) async throws
 }
 
-public struct AskitServer: RemoteServer {
+public struct AskitServer: AskitServerProtocol {
     private let baseURL: URL
 
     public init(baseURL: URL) {
