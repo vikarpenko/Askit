@@ -1,6 +1,6 @@
 import Foundation
 
-public enum SchemaIssue: Equatable, Sendable {
+public enum QuestionnaireIssue: Equatable, Sendable {
     case invalidVersion(Int)
     case noSections
     case emptySection(sectionId: String)

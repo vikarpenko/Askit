@@ -1,15 +1,15 @@
 import Foundation
 
-public enum SchemaValidator {
+public enum QuestionnaireValidator {
 
-    public static func validate(_ questionnaire: Questionnaire) -> [SchemaIssue] {
+    public static func validate(_ questionnaire: Questionnaire) -> [QuestionnaireIssue] {
         checkStructure(questionnaire)
         + checkUniqueIds(questionnaire)
         + checkChoiceLists(questionnaire)
     }
 
-    private static func checkStructure(_ questionnaire: Questionnaire) -> [SchemaIssue] {
-        var issues: [SchemaIssue] = []
+    private static func checkStructure(_ questionnaire: Questionnaire) -> [QuestionnaireIssue] {
+        var issues: [QuestionnaireIssue] = []
 
         if questionnaire.version <= 0 {
             issues.append(.invalidVersion(questionnaire.version))
@@ -26,8 +26,8 @@ public enum SchemaValidator {
         return issues
     }
 
-    private static func checkUniqueIds(_ questionnaire: Questionnaire) -> [SchemaIssue] {
-        var issues: [SchemaIssue] = []
+    private static func checkUniqueIds(_ questionnaire: Questionnaire) -> [QuestionnaireIssue] {
+        var issues: [QuestionnaireIssue] = []
 
         let sectionIds = questionnaire.sections.map(\.id)
         let questionIds = questionnaire.sections.flatMap(\.questions).map(\.id)
@@ -43,8 +43,8 @@ public enum SchemaValidator {
         return issues
     }
 
-    private static func checkChoiceLists(_ questionnaire: Questionnaire) -> [SchemaIssue] {
-        var issues: [SchemaIssue] = []
+    private static func checkChoiceLists(_ questionnaire: Questionnaire) -> [QuestionnaireIssue] {
+        var issues: [QuestionnaireIssue] = []
 
         for list in questionnaire.choiceLists {
             if list.choices.isEmpty {
