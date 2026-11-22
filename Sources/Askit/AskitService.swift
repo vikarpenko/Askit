@@ -1,17 +1,20 @@
 import Foundation
 
-public struct AskitService {
-
-    private let server: AskitServerProtocol
+public actor AskitService {
+    
+    private let server: any AskitServerProtocol
     private let cache: QuestionnaireCache
     private let drafts: JSONStore
-
+    private let queue: ResponseQueue
+    private var isSending = false
+    
     public init(server: any AskitServerProtocol, directory: URL) {
         self.server = server
         cache = QuestionnaireCache(store: JSONStore(directory: directory.appending(path: "questionnaires")))
         drafts = JSONStore(directory: directory.appending(path: "drafts"))
+        queue = ResponseQueue(directory: directory.appending(path: "responses"))
     }
-
+    
     public func questionnaire(id: String) async throws -> Questionnaire {
         do {
             let questionnaire = try await server.questionnaire(id: id)
@@ -41,7 +44,26 @@ public struct AskitService {
 
     public func submit(_ session: FormSession) async throws {
         let response = try session.makeResponse()
-        try await server.send(response)
-        try drafts.delete(session.questionnaire.id)
+        try queue.add(response)
+        try? drafts.delete(session.questionnaire.id)
+        await sendPendingResponses()
+    }
+
+    public func sendPendingResponses() async {
+        guard !isSending else { return }
+
+        isSending = true
+        defer { isSending = false }
+
+        for response in queue.pending() {
+            do {
+                try await server.send(response)
+                try? queue.remove(response.id)
+            } catch NetworkError.httpStatus(let code) where [400, 413, 422].contains(code) {
+                try? queue.reject(response)
+            } catch {
+                break
+            }
+        }
     }
 }
