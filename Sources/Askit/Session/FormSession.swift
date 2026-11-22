@@ -1,5 +1,9 @@
 import Foundation
 
+public enum SubmissionError: Error, Hashable, Sendable {
+    case invalidAnswers([AnswerIssue])
+}
+
 public struct FormSession: Equatable, Sendable {
 
     public static let otherChoiceId = "other"
@@ -51,6 +55,90 @@ public struct FormSession: Equatable, Sendable {
         }
     }
 
+    public var visibleQuestions: [Question] {
+        visibility().questions
+    }
+
+    public var visibleAnswers: [String: AnswerValue] {
+        visibility().answers
+    }
+
+    public var visibleSections: [Section] {
+        let ids = Set(visibleQuestions.map(\.id))
+        return questionnaire.sections.filter { section in
+            section.questions.contains { ids.contains($0.id) }
+        }
+    }
+
+    public func visibleQuestions(in section: Section) -> [Question] {
+        let ids = Set(visibleQuestions.map(\.id))
+        return section.questions.filter { ids.contains($0.id) }
+    }
+
+    public var issues: [AnswerIssue] {
+        visibleQuestions.flatMap { question in
+            check(question).map { AnswerIssue(questionId: question.id, kind: $0) }
+        }
+    }
+
+    public var canSubmit: Bool {
+        issues.isEmpty
+    }
+
+    public func makeResponse(id: UUID = UUID(), submittedAt: Date = Date()) throws -> Response {
+        let issues = issues
+        guard issues.isEmpty else {
+            throw SubmissionError.invalidAnswers(issues)
+        }
+
+        return Response(
+            id: id,
+            questionnaireId: questionnaire.id,
+            questionnaireVersion: questionnaire.version,
+            language: language,
+            startedAt: startedAt,
+            submittedAt: submittedAt,
+            answers: visibleQuestions.compactMap { question in
+                guard let value = answers[question.id] else { return nil }
+                let otherText = hasSelectedOther(for: question.id) ? otherTexts[question.id] : nil
+                return Answer(questionId: question.id, value: value, otherText: otherText)
+            }
+        )
+    }
+
+    private func visibility() -> (questions: [Question], answers: [String: AnswerValue]) {
+        var questions: [Question] = []
+        var shownAnswers: [String: AnswerValue] = [:]
+
+        for section in questionnaire.sections where isShown(section.showIf, with: shownAnswers) {
+            for question in section.questions where isShown(question.showIf, with: shownAnswers) {
+                if case .unknown = question.type { continue }
+                questions.append(question)
+                shownAnswers[question.id] = answers[question.id]
+            }
+        }
+
+        return (questions, shownAnswers)
+    }
+
+    private func isShown(_ condition: Condition?, with answers: [String: AnswerValue]) -> Bool {
+        guard let condition else {
+            return true
+        }
+        return ConditionEvaluator.evaluate(condition, answers: answers)
+    }
+
+    private func check(_ question: Question) -> [AnswerIssue.Kind] {
+        guard let answer = answers[question.id], !answer.isEmpty else {
+            return question.isRequired ? [.required] : []
+        }
+
+        var issues = AnswerValidator.validate(answer, for: question)
+        if hasSelectedOther(for: question.id), otherTexts[question.id] == nil {
+            issues.append(.missingOtherText)
+        }
+        return issues
+    }
 }
 
 private extension AnswerValue {
