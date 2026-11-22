@@ -1,9 +1,9 @@
 import Foundation
 
-public struct Section: Decodable, Equatable, Identifiable, Sendable {
+public struct Section: Codable, Hashable, Identifiable, Sendable {
     public let id: String
-    public let title: String
-    public let description: String?
+    public let title: LocalizedText
+    public let description: LocalizedText?
     public let showIf: Condition?
     public let questions: [Question]
 }
