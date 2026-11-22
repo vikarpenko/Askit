@@ -1,44 +1,81 @@
 import Foundation
 
-public enum ValidationRule: Equatable, Sendable {
+public enum ValidationRule: Hashable, Sendable {
     case range(min: Double?, max: Double?)
-    case length(max: Int)
+    case length(min: Int?, max: Int?)
     case format(TextFormat)
     case selection(min: Int?, max: Int?)
+    case unknown(type: String)
 
-    public enum TextFormat: String, Decodable, Sendable {
-        case email, phone
+    public enum TextFormat: String, Codable, Hashable, Sendable {
+        case email, phone, unknown
+
+        public init(from decoder: any Decoder) throws {
+            let raw = try decoder.singleValueContainer().decode(String.self)
+            self = TextFormat(rawValue: raw) ?? .unknown
+        }
     }
 }
 
-extension ValidationRule: Decodable {
+extension ValidationRule: Codable {
 
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
+        let type = try container.decode(String.self, forKey: .type)
 
-        switch try container.decode(Kind.self, forKey: .type) {
-        case .range:
+        switch type {
+        case "range":
             self = try .range(
                 min: container.decodeIfPresent(Double.self, forKey: .min),
                 max: container.decodeIfPresent(Double.self, forKey: .max)
             )
 
-        case .length:
-            self = try .length(max: container.decode(Int.self, forKey: .max))
+        case "length":
+            self = try .length(
+                min: container.decodeIfPresent(Int.self, forKey: .min),
+                max: container.decodeIfPresent(Int.self, forKey: .max)
+            )
 
-        case .format:
+        case "format":
             self = try .format(container.decode(TextFormat.self, forKey: .format))
 
-        case .selection:
+        case "selection":
             self = try .selection(
                 min: container.decodeIfPresent(Int.self, forKey: .min),
                 max: container.decodeIfPresent(Int.self, forKey: .max)
             )
+
+        default:
+            self = .unknown(type: type)
         }
     }
 
-    private enum Kind: String, Decodable {
-        case range, length, format, selection
+    public func encode(to encoder: any Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+
+        switch self {
+        case let .range(min, max):
+            try container.encode("range", forKey: .type)
+            try container.encodeIfPresent(min, forKey: .min)
+            try container.encodeIfPresent(max, forKey: .max)
+
+        case let .length(min, max):
+            try container.encode("length", forKey: .type)
+            try container.encodeIfPresent(min, forKey: .min)
+            try container.encodeIfPresent(max, forKey: .max)
+
+        case .format(let format):
+            try container.encode("format", forKey: .type)
+            try container.encode(format, forKey: .format)
+
+        case let .selection(min, max):
+            try container.encode("selection", forKey: .type)
+            try container.encodeIfPresent(min, forKey: .min)
+            try container.encodeIfPresent(max, forKey: .max)
+
+        case .unknown(let type):
+            try container.encode(type, forKey: .type)
+        }
     }
 
     private enum CodingKeys: String, CodingKey {
