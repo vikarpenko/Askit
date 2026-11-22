@@ -3,22 +3,22 @@ import Foundation
 public struct AskitService {
 
     private let server: AskitServerProtocol
-    private let questionnaires: JSONStore
+    private let cache: QuestionnaireCache
     private let drafts: JSONStore
 
     public init(server: any AskitServerProtocol, directory: URL) {
         self.server = server
-        questionnaires = JSONStore(directory: directory.appending(path: "questionnaires"))
+        cache = QuestionnaireCache(store: JSONStore(directory: directory.appending(path: "questionnaires")))
         drafts = JSONStore(directory: directory.appending(path: "drafts"))
     }
 
     public func questionnaire(id: String) async throws -> Questionnaire {
         do {
             let questionnaire = try await server.questionnaire(id: id)
-            try? questionnaires.save(questionnaire, as: id)
+            try? cache.save(questionnaire)
             return questionnaire
         } catch {
-            guard let cached = try questionnaires.load(Questionnaire.self, from: id) else {
+            guard let cached = try cache.latest(id: id) else {
                 throw error
             }
             return cached

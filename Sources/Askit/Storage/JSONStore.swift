@@ -28,6 +28,21 @@ struct JSONStore: Sendable {
         try FileManager.default.removeItem(at: url(for: name))
     }
 
+    func names() throws -> [String] {
+        guard FileManager.default.fileExists(atPath: directory.path) else {
+            return []
+        }
+
+        let files = try FileManager.default.contentsOfDirectory(atPath: directory.path)
+        var names: [String] = []
+
+        for file in files {
+            guard file.hasSuffix(".json") else { continue }
+            names.append(String(file.dropLast(".json".count)))
+        }
+        return names
+    }
+
     private func url(for name: String) -> URL {
         return directory.appendingPathComponent(name + ".json")
     }
