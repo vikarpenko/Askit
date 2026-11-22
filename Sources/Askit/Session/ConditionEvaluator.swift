@@ -3,31 +3,43 @@ import Foundation
 public enum ConditionEvaluator {
 
     public static func evaluate(_ condition: Condition, answers: [String: AnswerValue]) -> Bool {
-        guard let answer = answers[condition.question], !answer.isEmpty else {
+        switch condition {
+        case .comparison(let comparison):
+            evaluate(comparison, answers: answers)
+
+        case .all(let conditions):
+            conditions.allSatisfy { evaluate($0, answers: answers) }
+
+        case .any(let conditions):
+            conditions.contains { evaluate($0, answers: answers) }
+        }
+    }
+
+    private static func evaluate(_ comparison: Comparison, answers: [String: AnswerValue]) -> Bool {
+        guard let answer = answers[comparison.questionId], !answer.isEmpty else {
             return false
         }
 
-        switch condition.operation {
-        case .isAnswered:
+        if comparison.operation == .isAnswered {
             return true
+        }
 
-        case .equals:
-            return answer == condition.value
+        guard let value = comparison.value else {
+            return false
+        }
 
-        case .notEquals:
-            return answer != condition.value
+        return compare(answer, comparison.operation, value)
+    }
 
-        case .lessThan:
-            guard let value = condition.value else { return false }
-            return isLess(answer, than: value)
-
-        case .greaterThan:
-            guard let value = condition.value else { return false }
-            return isLess(value, than: answer)
-
-        case .contains:
-            guard case .list(let items) = answer, case .string(let item) = condition.value else { return false }
-            return items.contains(item)
+    private static func compare(_ answer: AnswerValue, _ operation: ComparisonOperator, _ value: AnswerValue) -> Bool {
+        switch operation {
+        case .equals: isEqual(answer, value)
+        case .notEquals: !isEqual(answer, value)
+        case .lessThan: isLess(answer, than: value)
+        case .greaterThan: isLess(value, than: answer)
+        case .contains: contains(answer, value)
+        case .isAnswered: true
+        case .unknown: false
         }
     }
 
@@ -39,4 +51,17 @@ public enum ConditionEvaluator {
         }
     }
 
+    private static func isEqual(_ lhs: AnswerValue, _ rhs: AnswerValue) -> Bool {
+        if case .list(let left) = lhs, case .list(let right) = rhs {
+            return Set(left) == Set(right)
+        }
+        return lhs == rhs
+    }
+
+    private static func contains(_ answer: AnswerValue, _ value: AnswerValue) -> Bool {
+        if case .list(let items) = answer, case .string(let item) = value {
+            return items.contains(item)
+        }
+        return false
+    }
 }
