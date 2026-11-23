@@ -6,7 +6,7 @@ struct RatingInput: View {
     let min: Int
     let max: Int
     var stars = true
-    
+
     let columns = [GridItem(.adaptive(minimum: 32), spacing: 4)]
 
     var body: some View {
