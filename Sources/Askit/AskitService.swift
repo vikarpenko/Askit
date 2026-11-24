@@ -2,14 +2,14 @@ import Foundation
 
 public actor AskitService {
 
-    private let server: any AskitServerProtocol
+    private let client: any AskitClient
     private let cache: QuestionnaireCache
     private let drafts: JSONStore
     private let queue: ResponseQueue
     private var isSending = false
 
-    public init(server: any AskitServerProtocol, directory: URL) {
-        self.server = server
+    public init(client: any AskitClient, directory: URL) {
+        self.client = client
         cache = QuestionnaireCache(store: JSONStore(directory: directory.appending(path: "questionnaires")))
         drafts = JSONStore(directory: directory.appending(path: "drafts"))
         queue = ResponseQueue(directory: directory.appending(path: "responses"))
@@ -17,7 +17,11 @@ public actor AskitService {
 
     public func questionnaire(id: String) async throws -> Questionnaire {
         do {
-            let questionnaire = try await server.questionnaire(id: id)
+            let questionnaire = try await client.questionnaire(id: id)
+
+            let issues = QuestionnaireValidator.validate(questionnaire)
+            if !issues.isEmpty { print("Questionnaire issues:", issues) }
+
             try? cache.save(questionnaire)
             return questionnaire
         } catch {
@@ -57,9 +61,9 @@ public actor AskitService {
 
         for response in queue.pending() {
             do {
-                try await server.send(response)
+                try await client.send(response)
                 try? queue.remove(response.id)
-            } catch NetworkError.httpStatus(let code) where [400, 413, 422].contains(code) {
+            } catch AskitClientError.rejected {
                 try? queue.reject(response)
             } catch {
                 break
