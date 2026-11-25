@@ -25,7 +25,7 @@ public struct AnswerValidator {
             return isOnScale ? [] : [.outOfRange]
 
         case (.date, .string(let value)):
-            return isCalendarDate(value) ? [] : [.invalidDate]
+            return AnswerValue.isCalendarDate(value) ? [] : [.invalidDate]
 
         case let (.singleChoice(options), .string(id)):
             return allowedIds(choices, options).contains(id) ? [] : [.unknownChoice]
@@ -64,17 +64,6 @@ public struct AnswerValidator {
             ids.insert(FormSession.otherChoiceId)
         }
         return ids
-    }
-
-    private static func isCalendarDate(_ text: String) -> Bool {
-        guard text.wholeMatch(of: /\d{4}-\d{2}-\d{2}/) != nil else {
-            return false
-        }
-
-        let parts = text.split(separator: "-").compactMap { Int($0) }
-        let calendar = Calendar(identifier: .gregorian)
-
-        return DateComponents(year: parts[0], month: parts[1], day: parts[2]).isValidDate(in: calendar)
     }
 
     private static func check(_ answer: AnswerValue, against rule: ValidationRule) -> AnswerIssue.Kind? {
