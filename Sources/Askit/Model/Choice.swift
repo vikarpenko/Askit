@@ -1,8 +1,15 @@
 import Foundation
 
+/// One option in a ``ChoiceList``.
 public struct Choice: Hashable, Identifiable, Sendable {
+
+    /// The choice identifier stored in the answer.
     public let id: String
+
+    /// The text shown to the user.
     public let text: LocalizedText
+
+    /// Indicates if selecting this choice clears all other selections, for example "None of the above".
     public let isExclusive: Bool
 }
 

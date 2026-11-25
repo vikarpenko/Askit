@@ -1,12 +1,27 @@
 import Foundation
 
+/// A single question in a questionnaire.
 public struct Question: Hashable, Identifiable, Sendable {
+
+    /// The unique question identifier, used in answers and conditions.
     public let id: String
+
+    /// The input type and its options.
     public let type: QuestionType
+
+    /// The question text.
     public let text: LocalizedText
+
+    /// Optional help text shown under the question.
     public let hint: LocalizedText?
+
+    // Indicates if the question must be answered before submission.
     public let isRequired: Bool
+
+    /// Extra rules the answer must satisfy, such as a number range.
     public let validators: [ValidationRule]
+
+    /// The condition that must be true to show the question.
     public let showIf: Condition?
 }
 

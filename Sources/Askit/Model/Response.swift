@@ -1,12 +1,30 @@
 import Foundation
 
+/// A completed questionnaire, ready to be sent to the server.
+///
+/// Each response belongs to a specific questionnaire version.
+/// Dates are encoded and decoded as ISO 8601 strings.
 public struct Response: Hashable, Identifiable, Sendable {
+
+    /// The unique response identifier.
     public let id: UUID
+
+    /// The identifier of the answered questionnaire.
     public let questionnaireId: String
+
+    /// The questionnaire version the response was filled for.
     public let questionnaireVersion: Int
-    public let language: String?
+
+    /// The language the questionnaire was shown in.
+    public let language: String
+
+    /// The date the user started filling the questionnaire.
     public let startedAt: Date
+
+    /// The date the response was submitted.
     public let submittedAt: Date
+
+    /// The answers to visible questions.
     public let answers: [Answer]
 }
 
@@ -18,7 +36,7 @@ extension Response: Codable {
         id = try container.decode(UUID.self, forKey: .id)
         questionnaireId = try container.decode(String.self, forKey: .questionnaireId)
         questionnaireVersion = try container.decode(Int.self, forKey: .questionnaireVersion)
-        language = try container.decodeIfPresent(String.self, forKey: .language)
+        language = try container.decode(String.self, forKey: .language)
         startedAt = try Self.decodeDate(from: container, forKey: .startedAt)
         submittedAt = try Self.decodeDate(from: container, forKey: .submittedAt)
         answers = try container.decode([Answer].self, forKey: .answers)
@@ -36,14 +54,14 @@ extension Response: Codable {
         try container.encode(answers, forKey: .answers)
     }
 
+    private enum CodingKeys: String, CodingKey {
+        case id, questionnaireId, questionnaireVersion, language, startedAt, submittedAt, answers
+    }
+
     private static func decodeDate(
         from container: KeyedDecodingContainer<CodingKeys>,
         forKey key: CodingKeys
     ) throws -> Date {
         try Date(container.decode(String.self, forKey: key), strategy: .iso8601)
-    }
-
-    private enum CodingKeys: String, CodingKey {
-        case id, questionnaireId, questionnaireVersion, language, startedAt, submittedAt, answers
     }
 }

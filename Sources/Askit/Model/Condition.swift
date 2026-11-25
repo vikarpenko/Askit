@@ -1,8 +1,18 @@
 import Foundation
 
+/// A rule that decides whether a section or question is shown.
+///
+/// Decoded from `{"all": [...]}`, `{"any": [...]}` or a single comparison
+/// like `{"question": "age", "operator": "greaterThan", "value": 18}`.
 public enum Condition: Hashable, Sendable {
+
+    /// True when the comparison matches.
     case comparison(Comparison)
+
+    /// True when every condition is true.
     case all([Condition])
+
+    /// True when at least one condition is true.
     case any([Condition])
 }
 
