@@ -3,7 +3,7 @@ import Askit
 
 struct SectionView: View {
 
-    let section: Askit.Section
+    let section: QuestionnaireSection
     @Binding var session: FormSession
 
     var body: some View {
