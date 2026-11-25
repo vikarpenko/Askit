@@ -28,7 +28,7 @@ public enum QuestionnaireIssue: Equatable, Sendable {
     case unknownChoiceList(listId: String, questionId: String)
     /// A rating question has `min` greater than or equal to `max`.
     case invalidRatingScale(min: Int, max: Int, questionId: String)
-    /// A validation rule has `min` greater than `max`.
+    /// A validation rule has invalid minimum or maximum bounds.
     case invalidValidationRange(questionId: String)
     /// A validation rule does not fit the question type, such as `length` for a number.
     case invalidRuleForType(questionId: String)
@@ -84,7 +84,7 @@ public enum QuestionnaireIssue: Equatable, Sendable {
             "Question '\(questionId)' has invalid rating scale \(min)...\(max)."
 
         case .invalidValidationRange(let questionId):
-            "Question '\(questionId)' has a validator with min greater than max."
+            "Question '\(questionId)' has a validator with invalid bounds."
 
         case .invalidRuleForType(let questionId):
             "Question '\(questionId)' has a validator that does not fit its type."
