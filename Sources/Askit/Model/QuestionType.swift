@@ -34,6 +34,9 @@ public struct ChoiceOptions: Hashable, Sendable {
     public let choiceListId: String
     /// Indicates if the user can select "Other" and enter their own text. Defaults to `false` when decoding.
     public let allowOther: Bool
+
+    /// The choice id used for the "Other" option when ``allowOther`` is `true`.
+    public static let otherChoiceId = "other"
 }
 
 extension QuestionType: Codable {
