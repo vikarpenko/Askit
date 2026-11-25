@@ -112,9 +112,6 @@ public struct AnswerValidator {
         case .phone:
             let compact = text.filter { !" -()".contains($0) }
             return compact.range(of: #"^\+\d{7,15}$"#, options: .regularExpression) != nil
-
-        case .unknown:
-            return true
         }
     }
 

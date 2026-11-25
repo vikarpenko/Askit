@@ -112,7 +112,6 @@ public struct FormSession: Equatable, Sendable {
 
         for section in questionnaire.sections where isShown(section.showIf, with: shownAnswers) {
             for question in section.questions where isShown(question.showIf, with: shownAnswers) {
-                if case .unknown = question.type { continue }
                 questions.append(question)
                 shownAnswers[question.id] = answers[question.id]
             }

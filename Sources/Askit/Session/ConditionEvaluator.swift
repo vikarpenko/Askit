@@ -39,7 +39,6 @@ public enum ConditionEvaluator {
         case .greaterThan: isLess(value, than: answer)
         case .contains: contains(answer, value)
         case .isAnswered: true
-        case .unknown: false
         }
     }
 

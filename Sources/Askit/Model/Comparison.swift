@@ -1,24 +1,32 @@
 import Foundation
 
+/// Compares the answer to a question with a value.
 public struct Comparison: Hashable, Sendable {
+
+    /// The question whose answer is compared.
     public let questionId: String
+
+    /// How the answer is compared.
     public let operation: ComparisonOperator
+
+    /// The value to compare with. Not needed for ``ComparisonOperator/isAnswered``.
     public let value: AnswerValue?
 }
 
+/// The way an answer is compared with a value.
 public enum ComparisonOperator: String, Codable, Hashable, Sendable {
+    /// The answer equals the value. For multiple choice, order does not matter.
     case equals
+    /// The answer differs from the value.
     case notEquals
+    /// The answer is less than the value.
     case lessThan
+    /// The answer is greater than the value. Works with numbers and dates.
     case greaterThan
+    /// The selected choices include the value.  Works with numbers and dates.
     case contains
+    /// The question has any non-empty answer. The value is ignored.
     case isAnswered
-    case unknown
-
-    public init(from decoder: any Decoder) throws {
-        let raw = try decoder.singleValueContainer().decode(String.self)
-        self = ComparisonOperator(rawValue: raw) ?? .unknown
-    }
 }
 
 extension Comparison: Codable {
@@ -29,11 +37,7 @@ extension Comparison: Codable {
         questionId = try container.decode(String.self, forKey: .questionId)
         operation = try container.decode(ComparisonOperator.self, forKey: .operation)
 
-        if operation == .unknown {
-            value = try? container.decodeIfPresent(AnswerValue.self, forKey: .value)
-        } else {
-            value = try container.decodeIfPresent(AnswerValue.self, forKey: .value)
-        }
+        value = try container.decodeIfPresent(AnswerValue.self, forKey: .value)
     }
 
     private enum CodingKeys: String, CodingKey {

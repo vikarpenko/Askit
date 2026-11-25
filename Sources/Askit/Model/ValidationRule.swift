@@ -1,19 +1,22 @@
 import Foundation
 
+/// An extra rule an answer must satisfy.
 public enum ValidationRule: Hashable, Sendable {
+    /// A number between `min` and `max`, inclusive.
     case range(min: Double?, max: Double?)
+    /// Text with a length between `min` and `max` characters.
     case length(min: Int?, max: Int?)
+    /// Text in a specific format.
     case format(TextFormat)
+    /// Between `min` and `max` selected choices.
     case selection(min: Int?, max: Int?)
-    case unknown(type: String)
 
+    /// A text format checked by ``ValidationRule/format(_:)``.
     public enum TextFormat: String, Codable, Hashable, Sendable {
-        case email, phone, unknown
-
-        public init(from decoder: any Decoder) throws {
-            let raw = try decoder.singleValueContainer().decode(String.self)
-            self = TextFormat(rawValue: raw) ?? .unknown
-        }
+        /// An email address.
+        case email
+        /// A phone number.
+        case phone
     }
 }
 
@@ -46,7 +49,11 @@ extension ValidationRule: Codable {
             )
 
         case nil:
-            self = .unknown(type: type)
+            throw DecodingError.dataCorruptedError(
+                forKey: .type,
+                in: container,
+                debugDescription: "Unsupported validation rule '\(type)'."
+            )
         }
     }
 
@@ -72,9 +79,6 @@ extension ValidationRule: Codable {
             try container.encode(RuleType.selection.rawValue, forKey: .type)
             try container.encodeIfPresent(min, forKey: .min)
             try container.encodeIfPresent(max, forKey: .max)
-
-        case .unknown(let type):
-            try container.encode(type, forKey: .type)
         }
     }
 

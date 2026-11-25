@@ -1,16 +1,25 @@
 import Foundation
 
+/// The question type and its options.
 public enum QuestionType: Hashable, Sendable {
+    /// Single-line or multiline text. Defaults to single-line text when decoding.
     case text(multiline: Bool)
+    /// A whole number.
     case integer
+    /// A decimal number.
     case decimal
+    /// A rating from `min` to `max`. Defaults to a range of 1 to 5 when decoding.
     case rating(min: Int, max: Int)
+    /// A date in `yyyy-MM-dd` format.
     case date
+    /// A yes or no answer.
     case boolean
+    /// One choice from a list.
     case singleChoice(ChoiceOptions)
+    /// Several choices from a list.
     case multipleChoice(ChoiceOptions)
-    case unknown(type: String)
 
+    /// The choice options, or `nil` for other question types.
     public var choiceOptions: ChoiceOptions? {
         switch self {
         case .singleChoice(let options), .multipleChoice(let options): options
@@ -19,8 +28,11 @@ public enum QuestionType: Hashable, Sendable {
     }
 }
 
+/// Options for a choice question.
 public struct ChoiceOptions: Hashable, Sendable {
+    /// The identifier of the ``ChoiceList`` with the choices.
     public let choiceListId: String
+    /// Indicates if the user can select "Other" and enter their own text. Defaults to `false` when decoding.
     public let allowOther: Bool
 }
 
@@ -43,7 +55,12 @@ extension QuestionType: Codable {
         case "boolean": self = .boolean
         case "singleChoice": self = try .singleChoice(ChoiceOptions(from: decoder))
         case "multipleChoice": self = try .multipleChoice(ChoiceOptions(from: decoder))
-        default: self = .unknown(type: type)
+        default:
+            throw DecodingError.dataCorruptedError(
+                forKey: .type,
+                in: container,
+                debugDescription: "Unsupported question type '\(type)'."
+            )
         }
     }
 
@@ -62,7 +79,7 @@ extension QuestionType: Codable {
         case .singleChoice(let options), .multipleChoice(let options):
             try options.encode(to: encoder)
 
-        case .integer, .decimal, .date, .boolean, .unknown:
+        case .integer, .decimal, .date, .boolean:
             break
         }
     }
@@ -77,7 +94,6 @@ extension QuestionType: Codable {
         case .boolean: "boolean"
         case .singleChoice: "singleChoice"
         case .multipleChoice: "multipleChoice"
-        case .unknown(let type): type
         }
     }
 
