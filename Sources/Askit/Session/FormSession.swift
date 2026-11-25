@@ -63,14 +63,14 @@ public struct FormSession: Equatable, Sendable {
         visibility().answers
     }
 
-    public var visibleSections: [Section] {
+    public var visibleSections: [QuestionnaireSection] {
         let ids = Set(visibleQuestions.map(\.id))
         return questionnaire.sections.filter { section in
             section.questions.contains { ids.contains($0.id) }
         }
     }
 
-    public func visibleQuestions(in section: Section) -> [Question] {
+    public func visibleQuestions(in section: QuestionnaireSection) -> [Question] {
         let ids = Set(visibleQuestions.map(\.id))
         return section.questions.filter { ids.contains($0.id) }
     }

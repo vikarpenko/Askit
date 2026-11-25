@@ -1,6 +1,6 @@
 import Foundation
 
-public struct Section: Codable, Hashable, Identifiable, Sendable {
+public struct QuestionnaireSection: Codable, Hashable, Identifiable, Sendable {
     public let id: String
     public let title: LocalizedText
     public let description: LocalizedText?

@@ -8,7 +8,7 @@ public struct Questionnaire: Codable, Hashable, Identifiable, Sendable {
     public let title: LocalizedText
     public let description: LocalizedText?
     public let choiceLists: [ChoiceList]
-    public let sections: [Section]
+    public let sections: [QuestionnaireSection]
 }
 
 extension Questionnaire {
@@ -23,7 +23,7 @@ extension Questionnaire {
         title = try container.decode(LocalizedText.self, forKey: .title)
         description = try container.decodeIfPresent(LocalizedText.self, forKey: .description)
         choiceLists = try container.decodeIfPresent([ChoiceList].self, forKey: .choiceLists) ?? []
-        sections = try container.decode([Section].self, forKey: .sections)
+        sections = try container.decode([QuestionnaireSection].self, forKey: .sections)
     }
 
     private enum CodingKeys: String, CodingKey {
