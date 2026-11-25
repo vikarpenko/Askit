@@ -35,13 +35,6 @@ public struct Questionnaire: Hashable, Identifiable, Sendable {
         case active
         /// No longer accepts responses.
         case retired
-        /// A status this version of Askit does not know.
-        case unknown
-
-        public init(from decoder: any Decoder) throws {
-            let raw = try decoder.singleValueContainer().decode(String.self)
-            self = Status(rawValue: raw) ?? .unknown
-        }
     }
 
     /// Returns the choices for a choice question, or an empty array for other types.
