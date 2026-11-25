@@ -43,18 +43,23 @@ extension QuestionType: Codable {
         let type = try container.decode(String.self, forKey: .type)
 
         switch type {
-        case "text": self = try .text(multiline: container.decodeIfPresent(Bool.self, forKey: .multiline) ?? false)
+        case "text":
+            self = try .text(multiline: container.decodeIfPresent(Bool.self, forKey: .multiline) ?? false)
+
         case "integer": self = .integer
         case "decimal": self = .decimal
+
         case "rating":
             self = try .rating(
                 min: container.decodeIfPresent(Int.self, forKey: .min) ?? 1,
                 max: container.decodeIfPresent(Int.self, forKey: .max) ?? 5
             )
+
         case "date": self = .date
         case "boolean": self = .boolean
         case "singleChoice": self = try .singleChoice(ChoiceOptions(from: decoder))
         case "multipleChoice": self = try .multipleChoice(ChoiceOptions(from: decoder))
+
         default:
             throw DecodingError.dataCorruptedError(
                 forKey: .type,
