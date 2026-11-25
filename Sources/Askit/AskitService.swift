@@ -20,7 +20,9 @@ public actor AskitService {
             let questionnaire = try await client.questionnaire(id: id)
 
             let issues = QuestionnaireValidator.validate(questionnaire)
-            if !issues.isEmpty { print("Questionnaire issues:", issues) }
+            guard issues.isEmpty else {
+                throw AskitError.invalidQuestionnaire(issues)
+            }
 
             try? cache.save(questionnaire)
             return questionnaire

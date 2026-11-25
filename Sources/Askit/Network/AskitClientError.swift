@@ -1,7 +1,7 @@
 import Foundation
 
 /// Errors thrown by ``HTTPAskitClient``.
-public enum AskitClientError: Error, Hashable, Sendable {
+public enum AskitClientError: Error, Equatable, Sendable {
 
     /// The received response is not an HTTP response.
     case invalidResponse

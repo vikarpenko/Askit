@@ -61,7 +61,7 @@ public enum QuestionnaireValidator {
                 issues.append(.duplicateChoiceId(id, listId: list.id))
             }
 
-            if list.choices.contains(where: { $0.id == "other" }) {
+            if list.choices.contains(where: { $0.id == FormSession.otherChoiceId }) {
                 issues.append(.reservedChoiceId(listId: list.id))
             }
         }
@@ -148,7 +148,7 @@ public enum QuestionnaireValidator {
             guard let referenced = positions[id] else {
                 return [.conditionReferencesUnknownQuestion(id, owner: owner)]
             }
-            if referenced == position, id == owner {
+            if id == owner {
                 return [.conditionReferencesItself(owner: owner)]
             }
             if referenced >= position {
