@@ -15,7 +15,7 @@ public struct Question: Hashable, Identifiable, Sendable {
     /// Optional help text shown under the question.
     public let hint: LocalizedText?
 
-    // Indicates if the question must be answered before submission.
+    /// Indicates if the question must be answered before submission.
     public let isRequired: Bool
 
     /// Extra rules the answer must satisfy, such as a number range.

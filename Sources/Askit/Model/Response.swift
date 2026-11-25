@@ -48,7 +48,7 @@ extension Response: Codable {
         try container.encode(id, forKey: .id)
         try container.encode(questionnaireId, forKey: .questionnaireId)
         try container.encode(questionnaireVersion, forKey: .questionnaireVersion)
-        try container.encodeIfPresent(language, forKey: .language)
+        try container.encode(language, forKey: .language)
         try container.encode(startedAt.formatted(.iso8601), forKey: .startedAt)
         try container.encode(submittedAt.formatted(.iso8601), forKey: .submittedAt)
         try container.encode(answers, forKey: .answers)

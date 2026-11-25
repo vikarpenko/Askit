@@ -8,7 +8,7 @@ public enum AnswerValue: Hashable, Sendable {
     /// Text, a date (`yyyy-MM-dd`), or a choice ID.
     case string(String)
 
-    // An integer, decimal, or rating value.
+    /// An integer, decimal, or rating value.
     case number(Double)
 
     /// A yes or no answer.
