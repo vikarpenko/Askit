@@ -29,12 +29,12 @@ public struct FormView: View {
         }
     }
 
-    private var currentSection: Askit.Section? {
+    private var currentSection: QuestionnaireSection? {
         let sections = session.visibleSections
         return sections.indices.contains(pageIndex) ? sections[pageIndex] : nil
     }
 
-    private func footer(_ section: Askit.Section) -> some View {
+    private func footer(_ section: QuestionnaireSection) -> some View {
         let sections = session.visibleSections
         let isLast = pageIndex == sections.count - 1
 
@@ -69,7 +69,7 @@ public struct FormView: View {
         .background(.bar)
     }
 
-    private func hasIssues(in section: Askit.Section) -> Bool {
+    private func hasIssues(in section: QuestionnaireSection) -> Bool {
         session.visibleQuestions(in: section).contains { question in
             session.issues.contains { $0.questionId == question.id }
         }
