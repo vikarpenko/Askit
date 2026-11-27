@@ -2,7 +2,7 @@ import Foundation
 
 /// The state of a questionnaire being filled in: answers, visible questions and issues.
 ///
-/// Use it to build your own UI, or use ``FormView``.
+/// Use it to build your own UI, or use `FormView`.
 public struct FormSession: Equatable, Sendable {
 
     /// The questionnaire being filled in.

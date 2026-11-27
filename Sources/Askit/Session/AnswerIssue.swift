@@ -33,5 +33,22 @@ public struct AnswerIssue: Equatable, Sendable {
         case invalidFormat
         /// Too few or too many choices are selected.
         case wrongSelectionCount
+
+        /// A short message that explains the problem to the user.
+        public var message: String {
+            switch self {
+            case .required: "This question is required."
+            case .notInteger: "Enter a whole number."
+            case .invalidDate: "Enter a valid date."
+            case .unknownChoice: "Choose one of the options."
+            case .invalidCombination: "This option can't be combined with others."
+            case .missingOtherText: "Please specify your answer."
+            case .outOfRange: "The number is out of the allowed range."
+            case .tooShort: "The answer is too short."
+            case .tooLong: "The answer is too long."
+            case .invalidFormat: "The answer has an invalid format."
+            case .wrongSelectionCount: "Select a different number of options."
+            }
+        }
     }
 }
