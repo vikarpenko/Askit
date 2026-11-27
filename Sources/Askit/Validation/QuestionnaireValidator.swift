@@ -133,6 +133,20 @@ public enum QuestionnaireValidator {
         }
     }
 
+    private static func duplicates(in ids: [String]) -> [String] {
+        var seen = Set<String>()
+        var duplicated = Set<String>()
+
+        for id in ids where !seen.insert(id).inserted {
+            duplicated.insert(id)
+        }
+
+        return duplicated.sorted()
+    }
+}
+
+private extension QuestionnaireValidator {
+
     private static func checkConditions(_ questionnaire: Questionnaire) -> [QuestionnaireIssue] {
         let questions = questionnaire.sections.flatMap(\.questions)
         var positions: [String: Int] = [:]
@@ -263,17 +277,9 @@ public enum QuestionnaireValidator {
             return false
         }
     }
+}
 
-    private static func duplicates(in ids: [String]) -> [String] {
-        var seen = Set<String>()
-        var duplicated = Set<String>()
-
-        for id in ids where !seen.insert(id).inserted {
-            duplicated.insert(id)
-        }
-
-        return duplicated.sorted()
-    }
+private extension QuestionnaireValidator {
 
     private static func checkLanguages(_ questionnaire: Questionnaire) -> [QuestionnaireIssue] {
         var issues: [QuestionnaireIssue] = []
