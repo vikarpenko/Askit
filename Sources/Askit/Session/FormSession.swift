@@ -149,8 +149,13 @@ public struct FormSession: Equatable, Sendable {
             return nil
         }
 
-        let otherText = hasSelectedOther(for: question.id) ? otherTexts[question.id] : nil
+        let otherText = hasSelectedOther(for: question.id) ? otherText(for: question.id) : nil
         return Answer(questionId: question.id, value: value, otherText: otherText)
+    }
+
+    private func otherText(for questionId: String) -> String? {
+        let text = otherTexts[questionId]?.trimmingCharacters(in: .whitespacesAndNewlines)
+        return text?.isEmpty == false ? text : nil
     }
 
     private func hasSelectedOther(for questionId: String) -> Bool {
@@ -178,7 +183,7 @@ public struct FormSession: Equatable, Sendable {
         }
 
         var issues = AnswerValidator.validate(answer, for: question, choices: questionnaire.choices(for: question))
-        if hasSelectedOther(for: question.id), otherTexts[question.id] == nil {
+        if hasSelectedOther(for: question.id), otherText(for: question.id) == nil {
             issues.append(.missingOtherText)
         }
         return issues
