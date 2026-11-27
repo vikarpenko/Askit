@@ -1,21 +1,116 @@
 import Foundation
 
+/// The entry point of Askit: loads questionnaires, keeps drafts and sends response submissions.
+///
+/// Questionnaires are cached, so the last loaded version works offline.
+/// Responses are queued and sent when the server is available.
 public actor AskitService {
 
-    private let client: any AskitClient
-    private let cache: QuestionnaireCache
+    private let client: AskitClient
+    private let cache: JSONStore
     private let drafts: JSONStore
     private let queue: ResponseQueue
     private var isSending = false
 
-    public init(client: any AskitClient, directory: URL) {
+    /// Creates a service.
+    ///
+    /// - Parameters:
+    ///   - client: The client that loads questionnaires and sends responses.
+    ///   - directory: The folder where questionnaires, drafts and pending responses are kept offline.
+    public init(client: AskitClient, directory: URL) {
         self.client = client
-        cache = QuestionnaireCache(store: JSONStore(directory: directory.appending(path: "questionnaires")))
+        cache = JSONStore(directory: directory.appending(path: "questionnaires"))
         drafts = JSONStore(directory: directory.appending(path: "drafts"))
         queue = ResponseQueue(directory: directory.appending(path: "responses"))
     }
 
-    public func questionnaire(id: String) async throws -> Questionnaire {
+    /// Loads an active questionnaire from the server.
+    /// Falls back to the latest cached version if loading fails.
+    ///
+    /// - Parameter id: The questionnaire identifier.
+    /// - Returns: An active questionnaire.
+    /// - Throws: An error if the questionnaire is inactive or cannot be loaded.
+    public func fetchQuestionnaire(id: String) async throws -> Questionnaire {
+        let questionnaire = try await loadQuestionnaire(id: id)
+
+        guard questionnaire.status == .active else {
+            throw AskitError.inactiveQuestionnaire(questionnaire.status)
+        }
+
+        return questionnaire
+    }
+
+    /// Starts a new form session or restores a saved draft.
+    /// If the draft cannot be restored, starts a new session.
+    ///
+    /// - Parameters:
+    ///   - questionnaireId: The questionnaire identifier.
+    ///   - language: The preferred language. Defaults to the device language.
+    /// - Returns: The form session and whether the draft was outdated.
+    public func startSession(
+        questionnaireId: String,
+        language: String? = nil
+    ) async throws -> (session: FormSession, isDraftOutdated: Bool) {
+
+        let questionnaire = try await fetchQuestionnaire(id: questionnaireId)
+        let language = language ?? Locale.current.language.languageCode?.identifier
+        let newSession = FormSession(questionnaire: questionnaire, language: language)
+
+        do {
+            guard let draft = try drafts.load(Draft.self, from: questionnaireId) else {
+                return (newSession, false)
+            }
+            return (try FormSession(questionnaire: questionnaire, draft: draft), false)
+        } catch {
+            try? drafts.delete(questionnaireId)
+            return (newSession, true)
+        }
+    }
+
+    /// Saves the current session as a draft.
+    ///
+    /// - Parameter session: The session to save.
+    public func saveDraft(_ session: FormSession) throws {
+        try drafts.save(session.makeDraft(), as: session.questionnaire.id)
+    }
+
+    /// Saves a response locally and attempts to send pending responses.
+    ///
+    /// - Parameter response: The response to submit.
+    /// - Throws: An error if the response cannot be saved.
+    public func submit(_ response: Response) async throws {
+        try queue.add(response)
+        try? drafts.delete(response.questionnaireId)
+        try? await sendPending()
+    }
+
+    /// Sends pending responses, oldest first.
+    ///
+    /// Rejected responses are removed from the queue.
+    /// Stops on a sending error and retries on the next call.
+    ///
+    /// - Throws: An error if the queue cannot be read or updated.
+    public func sendPending() async throws {
+        guard !isSending else { return }
+
+        isSending = true
+        defer { isSending = false }
+
+        for response in try queue.pending() {
+            do {
+                try await client.send(response)
+            } catch AskitClientError.rejected {
+                try queue.reject(response)
+                continue
+            } catch {
+                break
+            }
+
+            try queue.remove(response.id)
+        }
+    }
+
+    private func loadQuestionnaire(id: String) async throws -> Questionnaire {
         do {
             let questionnaire = try await client.questionnaire(id: id)
 
@@ -24,52 +119,13 @@ public actor AskitService {
                 throw AskitError.invalidQuestionnaire(issues)
             }
 
-            try? cache.save(questionnaire)
+            try? cache.save(questionnaire, as: questionnaire.id)
             return questionnaire
         } catch {
-            guard let cached = try cache.latest(id: id) else {
+            guard let cached = try? cache.load(Questionnaire.self, from: id) else {
                 throw error
             }
             return cached
-        }
-    }
-
-    public func startSession(questionnaireId: String, language: String? = nil) async throws -> FormSession {
-        let questionnaire = try await questionnaire(id: questionnaireId)
-
-        if let draft = try? drafts.load(Draft.self, from: questionnaireId),
-           let session = try? FormSession(questionnaire: questionnaire, draft: draft) {
-            return session
-        }
-        return FormSession(questionnaire: questionnaire, language: language)
-    }
-
-    public func saveDraft(_ session: FormSession) throws {
-        try drafts.save(session.makeDraft(), as: session.questionnaire.id)
-    }
-
-    public func submit(_ session: FormSession) async throws {
-        let response = try session.makeResponse()
-        try queue.add(response)
-        try? drafts.delete(session.questionnaire.id)
-        await sendPendingResponses()
-    }
-
-    public func sendPendingResponses() async {
-        guard !isSending else { return }
-
-        isSending = true
-        defer { isSending = false }
-
-        for response in queue.pending() {
-            do {
-                try await client.send(response)
-                try? queue.remove(response.id)
-            } catch AskitClientError.rejected {
-                try? queue.reject(response)
-            } catch {
-                break
-            }
         }
     }
 }
