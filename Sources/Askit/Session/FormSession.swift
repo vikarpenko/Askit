@@ -24,14 +24,14 @@ public struct FormSession: Equatable, Sendable {
     ///
     /// - Parameters:
     ///   - questionnaire: The questionnaire to fill in.
-    ///   - language: The preferred language. If the questionnaire has no translation for it,
+    ///   - language: The preferred language. If it is not in ``Questionnaire/languages``,
     ///     the questionnaire's default language is used.
     ///   - startedAt: The start date.
     public init(questionnaire: Questionnaire, language: String? = nil, startedAt: Date = Date()) {
         self.questionnaire = questionnaire
         self.startedAt = startedAt
 
-        if let language, questionnaire.title.hasTranslation(for: language) {
+        if let language, questionnaire.languages.contains(language) {
             self.language = language
         } else {
             self.language = questionnaire.defaultLanguage
