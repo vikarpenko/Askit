@@ -23,13 +23,20 @@ struct ResponseQueue: Sendable {
         try remove(response.id)
     }
 
-    func pending() -> [Response] {
-        let names = (try? store.names()) ?? []
+    func pending() throws -> [Response] {
         var responses: [Response] = []
 
-        for name in names {
-            if let response = try? store.load(Response.self, from: name) {
-                responses.append(response)
+        for name in try store.names() {
+            do {
+                if let response = try store.load(Response.self, from: name) {
+                    responses.append(response)
+                }
+            } catch is DecodingError {
+                do {
+                    try store.move(name, to: rejected)
+                } catch {
+                    print("Could not move \(name) to rejected: \(error)")
+                }
             }
         }
 

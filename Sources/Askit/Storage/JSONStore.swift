@@ -1,5 +1,6 @@
 import Foundation
 
+/// Stores each value as a JSON file in `directory`.
 struct JSONStore: Sendable {
 
     let directory: URL
@@ -15,17 +16,22 @@ struct JSONStore: Sendable {
     }
 
     func load<Value: Decodable>(_ type: Value.Type, from name: String) throws -> Value? {
-        guard let data = try? Data(contentsOf: url(for: name)) else {
+        let url = url(for: name)
+        guard FileManager.default.fileExists(atPath: url.path) else {
             return nil
         }
 
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
-        return try decoder.decode(type, from: data)
+        return try decoder.decode(type, from: Data(contentsOf: url))
     }
 
     func delete(_ name: String) throws {
-        try FileManager.default.removeItem(at: url(for: name))
+        let url = url(for: name)
+        guard FileManager.default.fileExists(atPath: url.path) else {
+            return
+        }
+        try FileManager.default.removeItem(at: url)
     }
 
     func names() throws -> [String] {
@@ -33,17 +39,18 @@ struct JSONStore: Sendable {
             return []
         }
 
-        let files = try FileManager.default.contentsOfDirectory(atPath: directory.path)
-        var names: [String] = []
+        return try FileManager.default.contentsOfDirectory(atPath: directory.path)
+            .filter { $0.hasSuffix(".json") }
+            .compactMap { String($0.dropLast(".json".count)).removingPercentEncoding }
+    }
 
-        for file in files {
-            guard file.hasSuffix(".json") else { continue }
-            names.append(String(file.dropLast(".json".count)))
-        }
-        return names
+    func move(_ name: String, to other: JSONStore) throws {
+        try FileManager.default.createDirectory(at: other.directory, withIntermediateDirectories: true)
+        try FileManager.default.moveItem(at: url(for: name), to: other.url(for: name))
     }
 
     private func url(for name: String) -> URL {
-        return directory.appendingPathComponent(name + ".json")
+        let safeName = name.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? name
+        return directory.appending(path: safeName + ".json")
     }
 }
