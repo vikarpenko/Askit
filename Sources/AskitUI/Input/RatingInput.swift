@@ -2,12 +2,14 @@ import SwiftUI
 
 struct RatingInput: View {
 
+    let title: String
     @Binding var value: Int?
+
     let min: Int
     let max: Int
     var stars = true
 
-    let columns = [GridItem(.adaptive(minimum: 32), spacing: 4)]
+    private let columns = [GridItem(.adaptive(minimum: 32), spacing: 4)]
 
     var body: some View {
         LazyVGrid(columns: columns, alignment: .leading, spacing: 4) {
@@ -25,8 +27,12 @@ struct RatingInput: View {
                     .frame(width: 32, height: 32)
                 }
                 .buttonStyle(.borderless)
+                .accessibilityLabel("\(rating)")
+                .accessibilityAddTraits(value == rating ? .isSelected : [])
             }
         }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(title)
     }
 
     private func star(_ rating: Int) -> some View {
@@ -43,11 +49,6 @@ struct RatingInput: View {
             .background(isSelected ? Color.accentColor : Color.secondary.opacity(0.15), in: .circle)
             .foregroundStyle(isSelected ? .white : .primary)
     }
-
-    private func isSelected(_ rating: Int) -> Bool {
-        guard let value else { return false }
-        return rating <= value
-    }
 }
 
 #Preview {
@@ -55,7 +56,7 @@ struct RatingInput: View {
     @Previewable @State var value: Int?
 
     Form {
-        RatingInput(value: $value, min: 0, max: 10, stars: false)
-        RatingInput(value: $stars, min: 1, max: 5)
+        RatingInput(title: "How likely are you to recommend us?", value: $value, min: 0, max: 10, stars: false)
+        RatingInput(title: "Rate the app", value: $stars, min: 1, max: 5)
     }
 }

@@ -2,15 +2,20 @@ import SwiftUI
 
 struct NumberInput: View {
 
+    let title: String
     @Binding var value: Double?
+
     var isInteger = false
 
     @State private var text = ""
 
     var body: some View {
         TextField("Number", text: $text)
-            .onAppear {
-                text = value?.formatted(.number.grouping(.never)) ?? ""
+            .accessibilityLabel(title)
+            .onChange(of: value, initial: true) {
+                if parse(text) != value {
+                    text = value?.formatted(.number.grouping(.never)) ?? ""
+                }
             }
             .onChange(of: text) {
                 let filtered = filter(text)
@@ -18,8 +23,12 @@ struct NumberInput: View {
                     text = filtered
                     return
                 }
-                value = Double(text.replacingOccurrences(of: ",", with: "."))
+                value = parse(text)
             }
+    }
+
+    private func parse(_ text: String) -> Double? {
+        Double(text.replacingOccurrences(of: ",", with: "."))
     }
 
     private func filter(_ input: String) -> String {
@@ -27,7 +36,7 @@ struct NumberInput: View {
         var hasSeparator = false
 
         for char in input {
-            if char.isNumber {
+            if char.isASCII && char.isNumber {
                 result.append(char)
             } else if char == "-" && result.isEmpty {
                 result.append(char)
@@ -47,7 +56,7 @@ struct NumberInput: View {
     @Previewable @State var decimal: Double?
 
     Form {
-        NumberInput(value: $integer, isInteger: true)
-        NumberInput(value: $decimal)
+        NumberInput(title: "Your age", value: $integer, isInteger: true)
+        NumberInput(title: "Your height, m", value: $decimal)
     }
 }

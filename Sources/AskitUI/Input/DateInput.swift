@@ -2,7 +2,9 @@ import SwiftUI
 
 struct DateInput: View {
 
+    let title: String
     @Binding var value: String?
+
     @State private var date = Date()
 
     private let format = Date.ISO8601FormatStyle(timeZone: .current).year().month().day()
@@ -10,7 +12,7 @@ struct DateInput: View {
     var body: some View {
         HStack {
             if value != nil {
-                DatePicker("", selection: $date, displayedComponents: .date)
+                DatePicker(title, selection: $date, displayedComponents: .date)
                     .labelsHidden()
 
                 Spacer()
@@ -19,11 +21,13 @@ struct DateInput: View {
                     value = nil
                 }
                 .buttonStyle(.borderless)
+                .accessibilityLabel("Clear date")
             } else {
                 Button("Choose date") {
                     value = date.formatted(format)
                 }
                 .buttonStyle(.borderless)
+                .accessibilityHint(title)
             }
         }
         .onChange(of: value, initial: true) {
@@ -43,6 +47,6 @@ struct DateInput: View {
     @Previewable @State var value: String?
 
     Form {
-        DateInput(value: $value)
+        DateInput(title: "Your birthday", value: $value)
     }
 }

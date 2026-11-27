@@ -9,12 +9,13 @@ struct ChoiceInput: View {
         var isExclusive = false
     }
 
+    let title: String
+    @Binding var selection: [String]
+    @Binding var otherText: String
+
     let options: [Option]
     var allowsMultiple = false
     var allowsOther = false
-
-    @Binding var selection: [String]
-    @Binding var otherText: String
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -26,16 +27,19 @@ struct ChoiceInput: View {
                         .foregroundStyle(.primary)
                 }
                 .buttonStyle(.borderless)
+                .accessibilityAddTraits(selection.contains(option.id) ? .isSelected : [])
             }
 
-            if selection.contains(FormSession.otherChoiceId) {
+            if selection.contains(ChoiceOptions.otherChoiceId) {
                 TextField("Please specify", text: $otherText)
             }
         }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(title)
     }
 
     private var allOptions: [Option] {
-        allowsOther ? options + [Option(id: FormSession.otherChoiceId, title: "Other")] : options
+        allowsOther ? options + [Option(id: ChoiceOptions.otherChoiceId, title: "Other")] : options
     }
 
     private func icon(for option: Option) -> String {
@@ -77,7 +81,14 @@ struct ChoiceInput: View {
     ]
 
     Form {
-        ChoiceInput(options: options, selection: $single, otherText: $other)
-        ChoiceInput(options: options, allowsMultiple: true, allowsOther: true, selection: $multiple, otherText: $other)
+        ChoiceInput(title: "Which pet?", selection: $single, otherText: $other, options: options)
+        ChoiceInput(
+            title: "Which pets?",
+            selection: $multiple,
+            otherText: $other,
+            options: options,
+            allowsMultiple: true,
+            allowsOther: true
+        )
     }
 }

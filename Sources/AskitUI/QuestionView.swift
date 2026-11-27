@@ -3,16 +3,37 @@ import Askit
 
 struct QuestionView: View {
 
-    @Binding var session: FormSession
     let question: Question
+    @Binding var session: FormSession
+
+    var issues: [AnswerIssue.Kind] = []
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(text(question.text) + (question.isRequired ? " *" : ""))
                 .font(.headline)
+                .accessibilityLabel(text(question.text) + (question.isRequired ? ", required" : ""))
+                .accessibilityAddTraits(.isHeader)
+
+            if let hint = question.hint {
+                Text(text(hint))
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
 
             input
+
+            ForEach(issues, id: \.self) { issue in
+                Label(issue.message, systemImage: "exclamationmark.circle")
+                    .font(.footnote)
+                    .foregroundStyle(.red)
+                    .accessibilityLabel("Error: \(issue.message)")
+            }
         }
+    }
+
+    private var title: String {
+        text(question.text)
     }
 
     @ViewBuilder
@@ -20,6 +41,7 @@ struct QuestionView: View {
         switch question.type {
         case .text(let multiline):
             TextInput(
+                title: title,
                 text: Binding(
                     get: { stringBinding.wrappedValue ?? "" },
                     set: { stringBinding.wrappedValue = $0.isEmpty ? nil : $0 }
@@ -28,51 +50,48 @@ struct QuestionView: View {
             )
 
         case .integer:
-            NumberInput(value: numberBinding, isInteger: true)
+            NumberInput(title: title, value: numberBinding, isInteger: true)
 
         case .decimal:
-            NumberInput(value: numberBinding)
+            NumberInput(title: title, value: numberBinding)
 
         case .boolean:
-            BooleanInput(value: boolBinding)
+            BooleanInput(title: title, value: boolBinding)
 
         case let .rating(min, max):
-            RatingInput(value: ratingBinding, min: min, max: max)
+            RatingInput(title: title, value: ratingBinding, min: min, max: max, stars: min == 1 && max <= 5)
 
         case .date:
-            DateInput(value: stringBinding)
+            DateInput(title: title, value: stringBinding)
 
         case .singleChoice(let options):
             choiceInput(options, multiple: false)
 
         case .multipleChoice(let options):
             choiceInput(options, multiple: true)
-
-        default:
-            Text("Not supported yet")
-                .foregroundStyle(.secondary)
         }
     }
 
     private func choiceInput(_ options: ChoiceOptions, multiple: Bool) -> some View {
         ChoiceInput(
+            title: title,
+            selection: selectionBinding(multiple: multiple),
+            otherText: otherTextBinding,
             options: session.questionnaire.choices(for: question).map {
                 .init(id: $0.id, title: text($0.text), isExclusive: $0.isExclusive)
             },
             allowsMultiple: multiple,
-            allowsOther: options.allowOther,
-            selection: selectionBinding(multiple: multiple),
-            otherText: otherTextBinding
+            allowsOther: options.allowOther
         )
     }
 
     private var stringBinding: Binding<String?> {
         Binding(
             get: {
-                if case .string(let value) = session.answers[question.id] {
-                    return value
+                switch session.answers[question.id] {
+                case .string(let value): value
+                default: nil
                 }
-                return nil
             },
             set: { save($0.map(AnswerValue.string)) }
         )
@@ -81,10 +100,10 @@ struct QuestionView: View {
     private var numberBinding: Binding<Double?> {
         Binding(
             get: {
-                if case .number(let value) = session.answers[question.id] {
-                    return value
+                switch session.answers[question.id] {
+                case .number(let value): value
+                default: nil
                 }
-                return nil
             },
             set: { save($0.map(AnswerValue.number)) }
         )
@@ -93,10 +112,10 @@ struct QuestionView: View {
     private var boolBinding: Binding<Bool?> {
         Binding(
             get: {
-                if case .bool(let value) = session.answers[question.id] {
-                    return value
+                switch session.answers[question.id] {
+                case .bool(let value): value
+                default: nil
                 }
-                return nil
             },
             set: { save($0.map(AnswerValue.bool)) }
         )
@@ -105,10 +124,10 @@ struct QuestionView: View {
     private var ratingBinding: Binding<Int?> {
         Binding(
             get: {
-                if case .number(let value) = session.answers[question.id] {
-                    return Int(value)
+                switch session.answers[question.id] {
+                case .number(let value): Int(value)
+                default: nil
                 }
-                return nil
             },
             set: { save($0.map { .number(Double($0)) }) }
         )
