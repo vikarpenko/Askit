@@ -27,7 +27,7 @@ public struct HTTPAskitClient: AskitClient {
 
     /// Fetches a questionnaire using `GET /questionnaires/{id}`.
     public func questionnaire(id: String) async throws -> Questionnaire {
-        let url = baseURL.appending(path: "questionnaires").appending(path: id)
+        let url = baseURL.appending(path: "questionnaires").appending(component: id)
         let request = URLRequest(url: url)
         let data = try await execute(request)
         return try JSONDecoder().decode(Questionnaire.self, from: data)
