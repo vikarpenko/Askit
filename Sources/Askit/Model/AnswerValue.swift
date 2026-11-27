@@ -28,14 +28,17 @@ public enum AnswerValue: Hashable, Sendable {
 
     // Dates are stored as `yyyy-MM-dd` strings.
     static func isCalendarDate(_ text: String) -> Bool {
-        guard text.wholeMatch(of: /\d{4}-\d{2}-\d{2}/) != nil else {
+        guard let match = text.wholeMatch(of: /([0-9]{4})-([0-9]{2})-([0-9]{2})/),
+              let year = Int(match.1),
+              let month = Int(match.2),
+              let day = Int(match.3) else {
             return false
         }
 
-        let parts = text.split(separator: "-").compactMap { Int($0) }
         let calendar = Calendar(identifier: .gregorian)
+        let components = DateComponents(year: year, month: month, day: day)
 
-        return DateComponents(year: parts[0], month: parts[1], day: parts[2]).isValidDate(in: calendar)
+        return components.isValidDate(in: calendar)
     }
 }
 
