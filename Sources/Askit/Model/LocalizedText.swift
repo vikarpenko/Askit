@@ -28,6 +28,16 @@ public enum LocalizedText: Hashable, Sendable {
     }
 }
 
+extension LocalizedText {
+    /// Checks whether a translation exists for the given language.
+    func hasTranslation(for language: String) -> Bool {
+        switch self {
+        case .localized(let texts): texts[language] != nil
+        default: false
+        }
+    }
+}
+
 extension LocalizedText: Codable {
 
     public init(from decoder: any Decoder) throws {

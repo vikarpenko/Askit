@@ -24,12 +24,18 @@ public struct FormSession: Equatable, Sendable {
     ///
     /// - Parameters:
     ///   - questionnaire: The questionnaire to fill in.
-    ///   - language: The language to show. Defaults to the questionnaire's default language.
+    ///   - language: The preferred language. If the questionnaire has no translation for it,
+    ///     the questionnaire's default language is used.
     ///   - startedAt: The start date.
     public init(questionnaire: Questionnaire, language: String? = nil, startedAt: Date = Date()) {
         self.questionnaire = questionnaire
-        self.language = language ?? questionnaire.defaultLanguage
         self.startedAt = startedAt
+
+        if let language, questionnaire.title.hasTranslation(for: language) {
+            self.language = language
+        } else {
+            self.language = questionnaire.defaultLanguage
+        }
     }
 
     /// Saves an answer.
@@ -139,7 +145,7 @@ public struct FormSession: Equatable, Sendable {
     }
 
     private func answer(for question: Question) -> Answer? {
-        guard let value = answers[question.id] else {
+        guard let value = answers[question.id], !value.isEmpty else {
             return nil
         }
 

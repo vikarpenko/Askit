@@ -9,7 +9,7 @@ public struct Comparison: Hashable, Sendable {
     /// How the answer is compared.
     public let operation: Operator
 
-    /// The value to compare with. Not needed for ``ComparisonOperator/isAnswered``.
+    /// The value to compare with. Not needed for ``Operator/isAnswered``.
     public let value: AnswerValue?
 
     /// The way an answer is compared with a value.
