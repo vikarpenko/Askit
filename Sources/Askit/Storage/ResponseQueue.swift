@@ -42,4 +42,10 @@ struct ResponseQueue: Sendable {
 
         return responses.sorted { $0.submittedAt < $1.submittedAt }
     }
+
+    func rejectedResponses() throws -> [Response] {
+        try rejected.names().compactMap { name in
+            try? rejected.load(Response.self, from: name)
+        }
+    }
 }

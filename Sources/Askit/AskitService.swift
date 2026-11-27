@@ -40,17 +40,18 @@ public actor AskitService {
         return questionnaire
     }
 
-    /// Starts a new form session or restores a saved draft.
-    /// If the draft cannot be restored, starts a new session.
+    /// Starts a new session or restores a saved draft.
+    /// Starts fresh if the draft is invalid or outdated.
     ///
     /// - Parameters:
     ///   - questionnaireId: The questionnaire identifier.
     ///   - language: The preferred language. Defaults to the device language.
-    /// - Returns: The form session and whether the draft was outdated.
+    /// - Returns: The session and whether the draft was invalid.
+    /// - Throws: An error if the questionnaire or draft cannot be loaded.
     public func startSession(
         questionnaireId: String,
         language: String? = nil
-    ) async throws -> (session: FormSession, isDraftOutdated: Bool) {
+    ) async throws -> (session: FormSession, isDraftInvalid: Bool) {
 
         let questionnaire = try await fetchQuestionnaire(id: questionnaireId)
         let language = language ?? Locale.current.language.languageCode?.identifier
@@ -61,7 +62,7 @@ public actor AskitService {
                 return (newSession, false)
             }
             return (try FormSession(questionnaire: questionnaire, draft: draft), false)
-        } catch {
+        } catch is DraftError, is DecodingError {
             try? drafts.delete(questionnaireId)
             return (newSession, true)
         }
@@ -109,6 +110,13 @@ public actor AskitService {
 
             try queue.remove(response.id)
         }
+    }
+
+    /// Returns responses permanently rejected by the server.
+    ///
+    /// - Throws: An error if the rejected responses cannot be read.
+    public func rejectedResponses() throws -> [Response] {
+        try queue.rejectedResponses()
     }
 
     private func loadQuestionnaire(id: String) async throws -> Questionnaire {
