@@ -88,6 +88,7 @@ public actor AskitService {
     ///
     /// Rejected responses are removed from the queue.
     /// Stops on a sending error and retries on the next call.
+    /// Responses submitted while sending are sent in the same call.
     ///
     /// - Throws: An error if the queue cannot be read or updated.
     public func sendPending() async throws {
@@ -96,14 +97,14 @@ public actor AskitService {
         isSending = true
         defer { isSending = false }
 
-        for response in try queue.pending() {
+        while let response = try queue.pending().first {
             do {
                 try await client.send(response)
             } catch AskitClientError.rejected {
                 try queue.reject(response)
                 continue
             } catch {
-                break
+                return
             }
 
             try queue.remove(response.id)
