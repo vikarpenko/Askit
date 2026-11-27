@@ -44,8 +44,12 @@ public enum QuestionnaireIssue: Equatable, Sendable {
     /// A condition compares a question with a value of the wrong type or an unknown choice.
     case invalidConditionValue(String, owner: String)
 
-    /// Text is missing a translation for the default language.
-    case missingDefaultTranslation(owner: String)
+    /// The list of languages contains the same code twice.
+    case duplicateLanguage(String)
+    /// The list of languages contains an empty code.
+    case emptyLanguage
+    /// Text has no translation for one of the questionnaire's languages.
+    case missingTranslation(language: String, owner: String)
 
     /// A description of the issue.
     public var message: String {
@@ -104,8 +108,14 @@ public enum QuestionnaireIssue: Equatable, Sendable {
         case let .invalidConditionValue(id, owner):
             "Condition of '\(owner)' compares question '\(id)' with a value that does not fit it."
 
-        case .missingDefaultTranslation(let owner):
-            "Text of '\(owner)' has no translation for the default language."
+        case .duplicateLanguage(let language):
+            "Language '\(language)' is listed more than once."
+
+        case .emptyLanguage:
+            "The list of languages contains an empty code."
+
+        case let .missingTranslation(language, owner):
+            "Text of '\(owner)' has no '\(language)' translation."
         }
     }
 }

@@ -15,6 +15,7 @@ public enum QuestionnaireValidator {
         + checkChoiceLists(questionnaire)
         + checkQuestions(questionnaire)
         + checkConditions(questionnaire)
+        + checkLanguages(questionnaire)
         + checkTranslations(questionnaire)
     }
 
@@ -274,6 +275,20 @@ public enum QuestionnaireValidator {
         return duplicated.sorted()
     }
 
+    private static func checkLanguages(_ questionnaire: Questionnaire) -> [QuestionnaireIssue] {
+        var issues: [QuestionnaireIssue] = []
+
+        for language in duplicates(in: questionnaire.languages) {
+            issues.append(.duplicateLanguage(language))
+        }
+
+        if questionnaire.languages.contains(where: \.isEmpty) {
+            issues.append(.emptyLanguage)
+        }
+
+        return issues
+    }
+
     private static func checkTranslations(_ questionnaire: Questionnaire) -> [QuestionnaireIssue] {
         var texts: [(owner: String, text: LocalizedText?)] = [
             (questionnaire.id, questionnaire.title),
@@ -298,11 +313,18 @@ public enum QuestionnaireValidator {
             texts += list.choices.map { ("\(list.id).\($0.id)", $0.text) }
         }
 
-        return texts.compactMap { owner, text in
-            if case .localized(let translations)? = text, translations[questionnaire.defaultLanguage] == nil {
-                return .missingDefaultTranslation(owner: owner)
+        var issues: [QuestionnaireIssue] = []
+
+        for (owner, text) in texts {
+            guard case .localized(let translations)? = text else {
+                continue
             }
-            return nil
+
+            for language in questionnaire.languages where translations[language] == nil {
+                issues.append(.missingTranslation(language: language, owner: owner))
+            }
         }
+
+        return issues
     }
 }
