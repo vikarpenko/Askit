@@ -15,9 +15,6 @@ public struct Questionnaire: Hashable, Identifiable, Sendable {
     /// Supported languages. The first is the default.
     public let languages: [String]
 
-    /// The language used when a text has no translation for the user's language.
-    public let defaultLanguage: String
-
     /// The questionnaire title.
     public let title: LocalizedText
 
@@ -29,6 +26,11 @@ public struct Questionnaire: Hashable, Identifiable, Sendable {
 
     /// The sections in display order.
     public let sections: [QuestionnaireSection]
+
+    /// The language used when a text has no translation for the user's language.
+    public var defaultLanguage: String {
+        languages[0]
+    }
 
     /// The publication status of a questionnaire.
     public enum Status: String, Codable, Hashable, Sendable {
@@ -66,14 +68,13 @@ extension Questionnaire: Codable {
             languages = try container.decode([String].self, forKey: .language)
         }
 
-        guard let first = languages.first else {
+        guard !languages.isEmpty else {
             throw DecodingError.dataCorruptedError(
                 forKey: .language,
                 in: container,
                 debugDescription: "At least one language is required."
             )
         }
-        defaultLanguage = first
     }
 
     public func encode(to encoder: any Encoder) throws {
