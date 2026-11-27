@@ -7,8 +7,6 @@ import Foundation
 /// - `POST {baseURL}/responses`
 public struct HTTPAskitClient: AskitClient {
 
-    private static let rejectionCodes: Set<Int> = [400, 413, 422]
-
     private let baseURL: URL
     private let session: URLSession
     private let headers: [String: String]
@@ -35,7 +33,8 @@ public struct HTTPAskitClient: AskitClient {
 
     /// Sends a response to `POST /responses`.
     ///
-    /// - Throws: ``AskitClientError/rejected(statusCode:)`` for HTTP status codes 400, 413, and 422.
+    /// - Throws: ``AskitClientError/rejected(statusCode:)`` for client errors (4xx) that will fail
+    ///   the same way on every retry. Codes 401, 403, 408 and 429 are retried later instead.
     public func send(_ response: Response) async throws {
         var request = URLRequest(url: baseURL.appending(path: "responses"))
         request.httpMethod = "POST"
@@ -44,9 +43,13 @@ public struct HTTPAskitClient: AskitClient {
 
         do {
             _ = try await execute(request)
-        } catch AskitClientError.httpStatus(let code) where Self.rejectionCodes.contains(code) {
+        } catch AskitClientError.httpStatus(let code) where Self.isRejection(code) {
             throw AskitClientError.rejected(statusCode: code)
         }
+    }
+
+    private static func isRejection(_ code: Int) -> Bool {
+        (400..<500).contains(code) && ![401, 403, 408, 429].contains(code)
     }
 
     private func execute(_ request: URLRequest) async throws -> Data {
