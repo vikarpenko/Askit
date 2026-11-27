@@ -1,25 +1,25 @@
 import Foundation
 
-public struct Draft: Codable, Hashable, Sendable {
-    public let questionnaireId: String
-    public let questionnaireVersion: Int
-    public let language: String
-    public let startedAt: Date
-    public let savedAt: Date
-    public let answers: [String: AnswerValue]
-    public let otherTexts: [String: String]
+struct Draft: Codable, Equatable, Sendable {
+    let questionnaireId: String
+    let questionnaireVersion: Int
+    let language: String
+    let startedAt: Date
+    let savedAt: Date
+    let answers: [String: AnswerValue]
+    let otherTexts: [String: String]
 }
 
-public enum DraftError: Error, Hashable, Sendable {
-    case questionnaireMismatch(expected: String, version: Int)
+enum DraftError: Error, Equatable, Sendable {
+    case questionnaireMismatch(id: String, version: Int)
 }
 
-public extension FormSession {
+extension FormSession {
 
     init(questionnaire: Questionnaire, draft: Draft) throws {
         guard draft.questionnaireId == questionnaire.id,
               draft.questionnaireVersion == questionnaire.version else {
-            throw DraftError.questionnaireMismatch(expected: draft.questionnaireId, version: draft.questionnaireVersion)
+            throw DraftError.questionnaireMismatch(id: draft.questionnaireId, version: draft.questionnaireVersion)
         }
 
         self.init(questionnaire: questionnaire, language: draft.language, startedAt: draft.startedAt)
@@ -27,6 +27,7 @@ public extension FormSession {
         for (questionId, value) in draft.answers {
             _ = setAnswer(value, for: questionId)
         }
+
         for (questionId, text) in draft.otherTexts {
             _ = setOtherText(text, for: questionId)
         }

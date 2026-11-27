@@ -1,21 +1,21 @@
 import Foundation
 
-public enum ConditionEvaluator {
+enum ConditionEvaluator {
 
-    public static func evaluate(_ condition: Condition, answers: [String: AnswerValue]) -> Bool {
+    static func isSatisfied(_ condition: Condition, answers: [String: AnswerValue]) -> Bool {
         switch condition {
         case .comparison(let comparison):
-            evaluate(comparison, answers: answers)
+            isSatisfied(comparison, answers: answers)
 
         case .all(let conditions):
-            conditions.allSatisfy { evaluate($0, answers: answers) }
+            conditions.allSatisfy { isSatisfied($0, answers: answers) }
 
         case .any(let conditions):
-            conditions.contains { evaluate($0, answers: answers) }
+            conditions.contains { isSatisfied($0, answers: answers) }
         }
     }
 
-    private static func evaluate(_ comparison: Comparison, answers: [String: AnswerValue]) -> Bool {
+    private static func isSatisfied(_ comparison: Comparison, answers: [String: AnswerValue]) -> Bool {
         guard let answer = answers[comparison.questionId], !answer.isEmpty else {
             return false
         }
@@ -31,7 +31,12 @@ public enum ConditionEvaluator {
         return compare(answer, comparison.operation, value)
     }
 
-    private static func compare(_ answer: AnswerValue, _ operation: ComparisonOperator, _ value: AnswerValue) -> Bool {
+    private static func compare(
+        _ answer: AnswerValue,
+        _ operation: Comparison.Operator,
+        _ value: AnswerValue
+    ) -> Bool {
+
         switch operation {
         case .equals: isEqual(answer, value)
         case .notEquals: !isEqual(answer, value)
@@ -42,19 +47,19 @@ public enum ConditionEvaluator {
         }
     }
 
-    private static func isLess(_ lhs: AnswerValue, than rhs: AnswerValue) -> Bool {
-        switch (lhs, rhs) {
+    private static func isLess(_ answer: AnswerValue, than value: AnswerValue) -> Bool {
+        switch (answer, value) {
         case let (.number(left), .number(right)): left < right
         case let (.string(left), .string(right)): left < right
         default: false
         }
     }
 
-    private static func isEqual(_ lhs: AnswerValue, _ rhs: AnswerValue) -> Bool {
-        if case .list(let left) = lhs, case .list(let right) = rhs {
+    private static func isEqual(_ answer: AnswerValue, _ value: AnswerValue) -> Bool {
+        if case .list(let left) = answer, case .list(let right) = value {
             return Set(left) == Set(right)
         }
-        return lhs == rhs
+        return answer == value
     }
 
     private static func contains(_ answer: AnswerValue, _ value: AnswerValue) -> Bool {

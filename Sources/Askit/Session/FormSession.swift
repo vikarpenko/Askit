@@ -1,31 +1,45 @@
 import Foundation
 
-public enum SubmissionError: Error, Hashable, Sendable {
-    case invalidAnswers([AnswerIssue])
-}
-
+/// The state of a questionnaire being filled in: answers, visible questions and issues.
+///
+/// Use it to build your own UI, or use ``FormView``.
 public struct FormSession: Equatable, Sendable {
 
-    public static let otherChoiceId = "other"
-
+    /// The questionnaire being filled in.
     public let questionnaire: Questionnaire
+
+    /// The language texts are shown in.
     public let language: String
+
+    /// The date the user started filling the questionnaire.
     public let startedAt: Date
+
+    /// Answers by question id, including answers to hidden questions.
     public private(set) var answers: [String: AnswerValue] = [:]
+
+    /// Texts entered for the "Other" choice, by question id.
     public private(set) var otherTexts: [String: String] = [:]
 
+    /// Creates an empty session.
+    ///
+    /// - Parameters:
+    ///   - questionnaire: The questionnaire to fill in.
+    ///   - language: The language to show. Defaults to the questionnaire's default language.
+    ///   - startedAt: The start date.
     public init(questionnaire: Questionnaire, language: String? = nil, startedAt: Date = Date()) {
         self.questionnaire = questionnaire
         self.language = language ?? questionnaire.defaultLanguage
         self.startedAt = startedAt
     }
 
-    public func question(with id: String) -> Question? {
-        questionnaire.sections.flatMap(\.questions).first { $0.id == id }
-    }
-
+    /// Saves an answer.
+    ///
+    /// - Parameters:
+    ///   - value: The answer to save.
+    ///   - questionId: The question to answer.
+    /// - Returns: `false` if the question does not exist or the value does not fit its type.
     public mutating func setAnswer(_ value: AnswerValue, for questionId: String) -> Bool {
-        guard let question = question(with: questionId), value.fits(question.type) else {
+        guard let question = question(with: questionId), question.type.accepts(value) else {
             return false
         }
 
@@ -33,11 +47,12 @@ public struct FormSession: Equatable, Sendable {
         return true
     }
 
-    public mutating func clearAnswer(for questionId: String) {
-        answers[questionId] = nil
-        otherTexts[questionId] = nil
-    }
-
+    /// Saves the text for the "Other" choice. An empty text removes it.
+    ///
+    /// - Parameters:
+    ///   - text: The text entered by the user.
+    ///   - questionId: The question with the "Other" choice.
+    /// - Returns: `false` if the question does not allow "Other".
     public mutating func setOtherText(_ text: String, for questionId: String) -> Bool {
         guard question(with: questionId)?.type.choiceOptions?.allowOther == true else {
             return false
@@ -47,22 +62,30 @@ public struct FormSession: Equatable, Sendable {
         return true
     }
 
-    public func hasSelectedOther(for questionId: String) -> Bool {
-        switch answers[questionId] {
-        case .string(let id): id == Self.otherChoiceId
-        case .list(let ids): ids.contains(Self.otherChoiceId)
-        default: false
-        }
+    /// Clears the answer, including any custom "Other" text.
+    ///
+    /// - Parameter questionId: The question to clear.
+    public mutating func clearAnswer(for questionId: String) {
+        answers[questionId] = nil
+        otherTexts[questionId] = nil
     }
 
+    /// Questions visible based on the current answers.
     public var visibleQuestions: [Question] {
-        visibility().questions
+        var questions: [Question] = []
+        var shownAnswers: [String: AnswerValue] = [:]
+
+        for section in questionnaire.sections where isShown(section.showIf, with: shownAnswers) {
+            for question in section.questions where isShown(question.showIf, with: shownAnswers) {
+                questions.append(question)
+                shownAnswers[question.id] = answers[question.id]
+            }
+        }
+
+        return questions
     }
 
-    public var visibleAnswers: [String: AnswerValue] {
-        visibility().answers
-    }
-
+    /// Sections with at least one visible question.
     public var visibleSections: [QuestionnaireSection] {
         let ids = Set(visibleQuestions.map(\.id))
         return questionnaire.sections.filter { section in
@@ -70,21 +93,34 @@ public struct FormSession: Equatable, Sendable {
         }
     }
 
+    /// The visible questions of one section.
+    ///
+    /// - Parameter section: The section to filter.
+    /// - Returns: The visible questions of the section, in order.
     public func visibleQuestions(in section: QuestionnaireSection) -> [Question] {
         let ids = Set(visibleQuestions.map(\.id))
         return section.questions.filter { ids.contains($0.id) }
     }
 
+    /// Problems with the visible questions that block submitting.
     public var issues: [AnswerIssue] {
         visibleQuestions.flatMap { question in
             check(question).map { AnswerIssue(questionId: question.id, kind: $0) }
         }
     }
 
+    /// Whether the session has no issues and can be submitted.
     public var canSubmit: Bool {
         issues.isEmpty
     }
 
+    /// Creates a response with the answers to visible questions.
+    ///
+    /// - Parameters:
+    ///   - id: The response identifier.
+    ///   - submittedAt: The submission date.
+    /// - Returns: The response ready to be sent.
+    /// - Throws: ``SubmissionError/invalidAnswers(_:)`` if there are issues.
     public func makeResponse(id: UUID = UUID(), submittedAt: Date = Date()) throws -> Response {
         let issues = issues
         guard issues.isEmpty else {
@@ -98,33 +134,36 @@ public struct FormSession: Equatable, Sendable {
             language: language,
             startedAt: startedAt,
             submittedAt: submittedAt,
-            answers: visibleQuestions.compactMap { question in
-                guard let value = answers[question.id] else { return nil }
-                let otherText = hasSelectedOther(for: question.id) ? otherTexts[question.id] : nil
-                return Answer(questionId: question.id, value: value, otherText: otherText)
-            }
+            answers: visibleQuestions.compactMap { answer(for: $0) }
         )
     }
 
-    private func visibility() -> (questions: [Question], answers: [String: AnswerValue]) {
-        var questions: [Question] = []
-        var shownAnswers: [String: AnswerValue] = [:]
-
-        for section in questionnaire.sections where isShown(section.showIf, with: shownAnswers) {
-            for question in section.questions where isShown(question.showIf, with: shownAnswers) {
-                questions.append(question)
-                shownAnswers[question.id] = answers[question.id]
-            }
+    private func answer(for question: Question) -> Answer? {
+        guard let value = answers[question.id] else {
+            return nil
         }
 
-        return (questions, shownAnswers)
+        let otherText = hasSelectedOther(for: question.id) ? otherTexts[question.id] : nil
+        return Answer(questionId: question.id, value: value, otherText: otherText)
+    }
+
+    private func hasSelectedOther(for questionId: String) -> Bool {
+        switch answers[questionId] {
+        case .string(let id): id == ChoiceOptions.otherChoiceId
+        case .list(let ids): ids.contains(ChoiceOptions.otherChoiceId)
+        default: false
+        }
+    }
+
+    private func question(with id: String) -> Question? {
+        questionnaire.sections.flatMap(\.questions).first { $0.id == id }
     }
 
     private func isShown(_ condition: Condition?, with answers: [String: AnswerValue]) -> Bool {
         guard let condition else {
             return true
         }
-        return ConditionEvaluator.evaluate(condition, answers: answers)
+        return ConditionEvaluator.isSatisfied(condition, answers: answers)
     }
 
     private func check(_ question: Question) -> [AnswerIssue.Kind] {
@@ -140,12 +179,13 @@ public struct FormSession: Equatable, Sendable {
     }
 }
 
-private extension AnswerValue {
-    func fits(_ type: QuestionType) -> Bool {
-        switch (self, type) {
-        case (.string, .text), (.string, .date), (.string, .singleChoice),
-             (.number, .integer), (.number, .decimal), (.number, .rating),
-             (.bool, .boolean), (.list, .multipleChoice): true
+private extension QuestionType {
+    func accepts(_ value: AnswerValue) -> Bool {
+        switch (self, value) {
+        case (.text, .string), (.date, .string),
+             (.singleChoice, .string), (.multipleChoice, .list),
+             (.integer, .number), (.decimal, .number),
+             (.rating, .number), (.boolean, .bool): true
         default: false
         }
     }
