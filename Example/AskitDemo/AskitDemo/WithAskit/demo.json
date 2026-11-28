@@ -1,0 +1,47 @@
+{
+  "id": "demo",
+  "version": 1,
+  "status": "active",
+  "language": "en",
+  "title": "Demo",
+  "description": "A short survey that shows what Askit can do.",
+  "choiceLists": [
+    { "id": "pets", "choices": [
+      { "id": "cat", "text": "Cat" },
+      { "id": "dog", "text": "Dog" },
+      { "id": "fish", "text": "Fish" },
+      { "id": "Leo", "text": "Leo" }
+    ]},
+    { "id": "features", "choices": [
+      { "id": "conditions", "text": "Conditional questions" },
+      { "id": "offline", "text": "Offline mode" },
+      { "id": "drafts", "text": "Drafts" },
+      { "id": "none", "text": "None of these", "exclusive": true }
+    ]}
+  ],
+  "sections": [
+    { "id": "about", "title": "About you", "questions": [
+      { "id": "name", "type": "text", "text": "Your name", "required": true },
+      { "id": "email", "type": "text", "text": "Email", "hint": "We will only use it to reply to you.",
+        "validators": [{ "type": "format", "format": "email" }] },
+      { "id": "age", "type": "integer", "text": "Your age",
+        "validators": [{ "type": "range", "min": 0, "max": 100 }] },
+      { "id": "birthday", "type": "date", "text": "Your birthday" }
+    ]},
+    { "id": "pets", "title": "Pets", "questions": [
+      { "id": "hasPet", "type": "boolean", "text": "Do you have a pet?", "required": true },
+      { "id": "pet", "type": "singleChoice", "choiceList": "pets", "allowOther": true,
+        "text": "Which pet?", "required": true,
+        "showIf": { "question": "hasPet", "operator": "equals", "value": true } }
+    ]},
+    { "id": "feedback", "title": "Feedback", "questions": [
+      { "id": "liked", "type": "boolean", "text": "Did you like the app?", "required": true },
+      { "id": "rating", "type": "rating", "min": 1, "max": 5, "text": "Rate the app" },
+      { "id": "favorite", "type": "multipleChoice", "choiceList": "features",
+        "text": "Which features did you like?", "hint": "Choose up to two.",
+        "validators": [{ "type": "selection", "max": 2 }] },
+      { "id": "comment", "type": "text", "multiline": true, "text": "Anything else?",
+        "validators": [{ "type": "length", "max": 300 }] }
+    ]}
+  ]
+}
