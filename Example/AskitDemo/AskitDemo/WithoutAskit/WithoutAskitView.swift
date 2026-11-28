@@ -29,8 +29,7 @@ struct WithoutAskitView: View {
     private let petOptions = [
         ChoiceList.Option(id: "cat", title: "Cat"),
         ChoiceList.Option(id: "dog", title: "Dog"),
-        ChoiceList.Option(id: "fish", title: "Fish"),
-        ChoiceList.Option(id: "Leo", title: "Leo")
+        ChoiceList.Option(id: "fish", title: "Fish")
     ]
 
     private let featureOptions = [

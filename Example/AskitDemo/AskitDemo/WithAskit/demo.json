@@ -9,8 +9,7 @@
     { "id": "pets", "choices": [
       { "id": "cat", "text": "Cat" },
       { "id": "dog", "text": "Dog" },
-      { "id": "fish", "text": "Fish" },
-      { "id": "Leo", "text": "Leo" }
+      { "id": "fish", "text": "Fish" }
     ]},
     { "id": "features", "choices": [
       { "id": "conditions", "text": "Conditional questions" },
