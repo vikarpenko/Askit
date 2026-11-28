@@ -50,9 +50,6 @@ struct WithoutAskitView: View {
             }
         }
         .navigationTitle("Demo")
-        .scrollContentBackground(.hidden)
-        .background(Color(.systemGroupedBackground))
-        .listSectionSpacing(8)
         .safeAreaInset(edge: .bottom) { footer }
         .onChange(of: pageIndex) { showErrors = false }
     }
@@ -66,14 +63,12 @@ struct WithoutAskitView: View {
             Text(sectionTitle)
                 .font(.title2.bold())
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .listRowInsets(EdgeInsets(top: 4, leading: 4, bottom: 8, trailing: 4))
-                .listRowBackground(Color.clear)
         } header: {
             Text("A short questionnaire without Askit.")
                 .font(.callout.weight(.semibold))
                 .foregroundStyle(.primary)
                 .textCase(nil)
-                .listRowInsets(EdgeInsets(top: 0, leading: 2, bottom: 16, trailing: 8))
+                .padding(.bottom, 16)
         }
     }
 
@@ -87,15 +82,12 @@ struct WithoutAskitView: View {
         card("Email", hint: "We will only use it to reply to you.", error: emailError) {
             TextField("Answer", text: $email)
                 .textFieldStyle(.roundedBorder)
-                .keyboardType(.emailAddress)
-                .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
         }
 
         card("Your age", error: ageError) {
             TextField("Number", text: $age)
                 .textFieldStyle(.roundedBorder)
-                .keyboardType(.numberPad)
         }
 
         card("Your birthday", error: nil) {
@@ -178,13 +170,6 @@ struct WithoutAskitView: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(14)
-            .background(
-                RoundedRectangle(cornerRadius: 6, style: .continuous)
-                    .fill(Color(.secondarySystemGroupedBackground))
-            )
-            .listRowInsets(EdgeInsets())
-            .listRowBackground(Color.clear)
         }
     }
 
