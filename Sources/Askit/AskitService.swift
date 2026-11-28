@@ -51,7 +51,7 @@ public actor AskitService {
     public func startSession(
         questionnaireId: String,
         language: String? = nil
-    ) async throws -> (session: FormSession, isDraftInvalid: Bool) {
+    ) async throws -> (session: FormSession, isDraftOutdated: Bool) {
 
         let questionnaire = try await fetchQuestionnaire(id: questionnaireId)
         let language = language ?? Locale.current.language.languageCode?.identifier

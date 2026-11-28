@@ -186,7 +186,9 @@ public struct FormSession: Equatable, Sendable {
         if hasSelectedOther(for: question.id), otherText(for: question.id) == nil {
             issues.append(.missingOtherText)
         }
-        return issues
+
+        var seen = Set<AnswerIssue.Kind>()
+        return issues.filter { seen.insert($0).inserted }
     }
 }
 
