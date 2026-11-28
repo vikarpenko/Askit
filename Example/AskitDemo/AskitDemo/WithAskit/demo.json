@@ -4,7 +4,7 @@
   "status": "active",
   "language": "en",
   "title": "Demo",
-  "description": "A short survey that shows what Askit can do.",
+  "description": "A short questionnaire that shows what Askit can do.",
   "choiceLists": [
     { "id": "pets", "choices": [
       { "id": "cat", "text": "Cat" },

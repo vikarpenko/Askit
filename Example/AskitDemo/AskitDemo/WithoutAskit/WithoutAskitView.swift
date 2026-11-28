@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The Askit demo survey, rebuilt by hand in plain SwiftUI.
+/// The Askit demo questionnaire, rebuilt by hand in plain SwiftUI.
 ///
 /// It re-implements what Askit provides out of the box: paging, conditional
 /// questions, validation, error messages and styling.
@@ -70,7 +70,7 @@ struct WithoutAskitView: View {
                 .listRowInsets(EdgeInsets(top: 4, leading: 4, bottom: 8, trailing: 4))
                 .listRowBackground(Color.clear)
         } header: {
-            Text("A short survey that shows what Askit can do.")
+            Text("A short questionnaire without Askit.")
                 .font(.callout.weight(.semibold))
                 .foregroundStyle(.primary)
                 .textCase(nil)
