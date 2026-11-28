@@ -24,10 +24,14 @@ struct QuestionView: View {
             input
 
             ForEach(issues, id: \.self) { issue in
-                Label(issue.message, systemImage: "exclamationmark.circle")
-                    .font(.footnote)
-                    .foregroundStyle(.red)
-                    .accessibilityLabel("Error: \(issue.message)")
+                HStack(spacing: 4) {
+                    Image(systemName: "exclamationmark.circle")
+                    Text(issue.message)
+                }
+                .font(.footnote)
+                .foregroundStyle(.red)
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel("Error: \(issue.message)")
             }
         }
     }

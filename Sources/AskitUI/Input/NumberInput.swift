@@ -11,6 +11,7 @@ struct NumberInput: View {
 
     var body: some View {
         TextField("Number", text: $text)
+            .textFieldStyle(.roundedBorder)
             .accessibilityLabel(title)
             .onChange(of: value, initial: true) {
                 if parse(text) != value {

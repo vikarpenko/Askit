@@ -10,6 +10,7 @@ struct TextInput: View {
     var body: some View {
         TextField("Answer", text: $text, axis: multiline ? .vertical : .horizontal)
             .lineLimit(multiline ? 5 : 1)
+            .textFieldStyle(.roundedBorder)
             .accessibilityLabel(title)
     }
 }

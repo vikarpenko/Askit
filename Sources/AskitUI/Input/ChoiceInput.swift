@@ -32,6 +32,7 @@ struct ChoiceInput: View {
 
             if selection.contains(ChoiceOptions.otherChoiceId) {
                 TextField("Please specify", text: $otherText)
+                    .textFieldStyle(.roundedBorder)
             }
         }
         .accessibilityElement(children: .contain)
