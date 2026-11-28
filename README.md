@@ -234,6 +234,8 @@ Any text is either a plain string, which is the same in every language, or a map
 
 The session uses the device language if it is listed in `language`, otherwise the default one. If a text is translated, it must have a translation for every listed language. Use two-letter codes such as `en` and `uk`, because the device language is matched by its language code.
 
+---
+
 ### Questions
 Every question has `id`, `type` and `text`. Optional fields:
 - `hint`: help text shown under the question;
@@ -251,7 +253,10 @@ Every question has `id`, `type` and `text`. Optional fields:
 | `boolean` | - | `true` or `false` |
 | `singleChoice` | `choiceList`, `allowOther` | choice id |
 | `multipleChoice` | `choiceList`, `allowOther` | list of choice ids |
+
 A choice has `id`, `text` and optional `exclusive`. An exclusive choice, such as "None of the above", cannot be selected together with others. With `allowOther`, the user can pick "Other" and type their own text. The id `other` is reserved for this.
+
+---
 
 ### Validators
 | `type` | Fields | For |
@@ -260,10 +265,13 @@ A choice has `id`, `text` and optional `exclusive`. An exclusive choice, such as
 | `length` | `min`, `max` | `text` |
 | `format` | `format`: `email` or `phone` | `text` |
 | `selection` | `min`, `max` | `multipleChoice` |
+
 All bounds are inclusive and optional. A phone number is `+` followed by 7-15 digits; spaces, dashes and parentheses are ignored.
 ```json
 "validators": [{ "type": "range", "min": 0, "max": 120 }]
 ```
+
+---
 
 ### Conditions
 ```json
@@ -278,7 +286,10 @@ All bounds are inclusive and optional. A phone number is `+` followed by 7-15 di
 | `lessThan`, `greaterThan` | For numbers, ratings and dates. |
 | `contains` | The selected choices include the value. For multiple choice. |
 | `isAnswered` | The question has any answer. No `value` is needed. |
+
 A condition can only refer to a question that comes earlier. Answers to hidden questions are ignored by conditions and are not sent.
+
+---
 
 ### Response
 The server receives:
