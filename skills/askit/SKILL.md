@@ -20,7 +20,7 @@ If `import Askit` fails, add the package:
 - Xcode project: File -> Add Package Dependencies -> `https://github.com/vikarpenko/Askit`, Up to Next Major from `1.0.0`. Add the `Askit` product, plus `AskitUI` for the form.
 - Swift package: `.package(url: "https://github.com/vikarpenko/Askit", from: "1.0.0")` and `"Askit"` / `"AskitUI"` in the target's `dependencies`.
 
-Requires iOS 17+ and Swift 6.0+. `Askit` is cross-platform; `AskitUI` is iOS only.
+Requires iOS 17+ and Swift 6.0+.
 
 ## Core pattern
 
